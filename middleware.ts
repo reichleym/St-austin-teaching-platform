@@ -5,6 +5,12 @@ import { getRoleHomePath } from "@/lib/role-routing";
 
 type RoleLike = "SUPER_ADMIN" | "ADMIN" | "TEACHER" | "STUDENT" | undefined;
 
+function applyNoStoreHeaders(response: NextResponse) {
+  response.headers.set("Cache-Control", "private, no-store, max-age=0, must-revalidate");
+  response.headers.set("Pragma", "no-cache");
+  return response;
+}
+
 export async function middleware(req: NextRequest) {
   const pathname = req.nextUrl.pathname;
   const isAdminRoute = pathname.startsWith("/dashboard/admin");
@@ -17,21 +23,25 @@ export async function middleware(req: NextRequest) {
 
   if (isAuthRoute && isLoggedIn) {
     const redirectTo = getRoleHomePath(token?.role as RoleLike);
-    return NextResponse.redirect(new URL(redirectTo, req.nextUrl.origin));
+    return applyNoStoreHeaders(NextResponse.redirect(new URL(redirectTo, req.nextUrl.origin)));
   }
 
   if (!token && isProtectedRoute) {
     const loginUrl = new URL(isAdminRoute ? "/admin/login" : "/login", req.nextUrl.origin);
     loginUrl.searchParams.set("callbackUrl", pathname);
-    return NextResponse.redirect(loginUrl);
+    return applyNoStoreHeaders(NextResponse.redirect(loginUrl));
   }
 
   const tokenRole = String(token?.role ?? "");
   if (isAdminRoute && tokenRole !== "SUPER_ADMIN" && tokenRole !== "ADMIN") {
-    return NextResponse.redirect(new URL("/dashboard", req.nextUrl.origin));
+    return applyNoStoreHeaders(NextResponse.redirect(new URL("/dashboard", req.nextUrl.origin)));
   }
 
-  return NextResponse.next();
+  const response = NextResponse.next();
+  if (isProtectedRoute) {
+    applyNoStoreHeaders(response);
+  }
+  return response;
 }
 
 export const config = {
