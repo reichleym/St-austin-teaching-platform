@@ -59,7 +59,7 @@ const DEGREE_LEVEL_OPTIONS = [
   "Bachelor’s Degree",
   "Master’s Degree",
   "Higher National Diploma (HND)",
-  "Certification",
+  "Vocational",
 ] as const;
 type DegreeLevelValue = (typeof DEGREE_LEVEL_OPTIONS)[number];
 
@@ -67,7 +67,7 @@ const DEGREE_LEVEL_OPTIONS_FR = [
   "Licence",
   "Master",
   "Diplôme National Supérieur (HND)",
-  "Attestation",
+  "Professionnel",
 ] as const;
 
 const PROGRAM_TYPE_OPTIONS = ["ONLINE", "ON_CAMPUS"] as const;
