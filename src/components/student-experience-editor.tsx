@@ -363,7 +363,8 @@ function createDraftStudentExperiencePage(): DynamicPage {
   };
 }
 
-const languageLabelFallback = (language: Language) => (language === "fr" ? "French" : "English");
+const languageLabelFallback = (language: Language) =>
+  language === "fr" ? "French" : language === "es" ? "Spanish" : "English";
 
 function LanguageLegend({
   language,
@@ -388,6 +389,7 @@ function LanguageLegend({
 }
 
 export default function StudentExperienceEditor() {
+  const { t } = useLanguage();
   const [page, setPage] = useState<DynamicPage | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -532,7 +534,7 @@ export default function StudentExperienceEditor() {
   if (loading) {
     return (
       <section className="brand-card p-6">
-        <p className="text-sm font-semibold text-[#2e5f9e]">Loading Student Experience page…</p>
+        <p className="text-sm font-semibold text-[#2e5f9e]">{t("websitePages.loading.studentExperience")}</p>
       </section>
     );
   }
@@ -541,8 +543,8 @@ export default function StudentExperienceEditor() {
     <section className="space-y-6">
       <header className="brand-card flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <h3 className="brand-title text-2xl font-black">Student Experience Page Management</h3>
-          <p className="brand-muted text-sm">Edit sections, images, and content.</p>
+          <h3 className="brand-title text-2xl font-black">{t("websitePages.management.studentExperience")}</h3>
+          <p className="brand-muted text-sm">{t("websitePages.managementSubtitle")}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button
@@ -551,7 +553,7 @@ export default function StudentExperienceEditor() {
             disabled={loading || saving}
             className="btn-brand-secondary px-4 py-2 text-sm font-semibold disabled:opacity-60"
           >
-            Refresh
+            {t("action.refresh")}
           </button>
           <button
             type="button"
@@ -559,7 +561,7 @@ export default function StudentExperienceEditor() {
             disabled={saving || !page}
             className="btn-brand-primary px-5 py-2.5 text-sm font-semibold disabled:opacity-60"
           >
-            {saving ? "Saving…" : "Save changes"}
+            {saving ? t("status.saving") : t("action.saveChanges")}
           </button>
         </div>
       </header>
@@ -572,16 +574,16 @@ export default function StudentExperienceEditor() {
 
       {!page ? (
         <section className="brand-card p-6">
-          <p className="text-sm font-semibold text-[#083672]">Student Experience page data is unavailable.</p>
-          <p className="brand-muted mt-1 text-sm">Press Refresh to try again.</p>
+          <p className="text-sm font-semibold text-[#083672]">{t("websitePages.unavailable.studentExperience")}</p>
+          <p className="brand-muted mt-1 text-sm">{t("websitePages.pressRefresh")}</p>
         </section>
       ) : (
         <>
           <section className="brand-card p-6">
-            <h4 className="brand-title text-xl font-black">Page Settings</h4>
+            <h4 className="brand-title text-xl font-black">{t("pageSettings.title")}</h4>
             <div className="mt-4 grid gap-4">
               <label className="grid gap-1.5">
-                <span className="brand-label">Page title</span>
+                <span className="brand-label">{t("dynamicPages.pageTitle")}</span>
                 <input
                   type="text"
                   value={page.title}
@@ -616,6 +618,7 @@ interface SectionEditorProps {
 }
 
 function SectionCard({ section, onUpdate }: SectionEditorProps) {
+  const { t } = useLanguage();
   const sectionConfig: Record<string, { label: string; description: string }> = {
     BannerSection: {
       label: "Hero Banner",
@@ -644,16 +647,18 @@ function SectionCard({ section, onUpdate }: SectionEditorProps) {
   };
 
   const config =
-    sectionConfig[section.componentType] || { label: section.sectionKey, description: "Edit this section." };
+    sectionConfig[section.componentType] || { label: section.sectionKey, description: t("websitePages.editSectionFallback") };
+  const configLabelKey = `websitePages.studentExperience.section.${section.componentType}.label`;
+  const configDescriptionKey = `websitePages.studentExperience.section.${section.componentType}.description`;
 
   return (
     <section className="brand-card p-6">
       <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h3 className="brand-title text-2xl font-black">{config.label}</h3>
-          <p className="brand-muted text-sm">{config.description}</p>
+          <h3 className="brand-title text-2xl font-black">{t(configLabelKey, undefined, config.label)}</h3>
+          <p className="brand-muted text-sm">{t(configDescriptionKey, undefined, config.description)}</p>
         </div>
-        <span className="brand-chip">SECTION {section.position + 1}</span>
+        <span className="brand-chip">{t("websitePages.sectionChip", { number: section.position + 1 })}</span>
       </div>
 
       {section.componentType === "BannerSection" && (

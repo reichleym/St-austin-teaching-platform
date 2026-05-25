@@ -19,8 +19,10 @@ import { prisma } from "@/lib/prisma";
 type CreateBody = {
   title?: string;
   titleFr?: string;
+  titleEs?: string | null;
   description?: string | null;
   descriptionFr?: string | null;
+  descriptionEs?: string | null;
   programDetails?: unknown;
   startDate?: string;
   endDate?: string;
@@ -34,8 +36,10 @@ type UpdateBody = {
   courseId?: string;
   title?: string;
   titleFr?: string;
+  titleEs?: string | null;
   description?: string | null;
   descriptionFr?: string | null;
+  descriptionEs?: string | null;
   programDetails?: unknown;
   startDate?: string;
   endDate?: string;
@@ -181,10 +185,16 @@ ADD COLUMN IF NOT EXISTS "titleFr" TEXT;
 
 ALTER TABLE "Course"
 ADD COLUMN IF NOT EXISTS "descriptionFr" TEXT;
+
+ALTER TABLE "Course"
+ADD COLUMN IF NOT EXISTS "titleEs" TEXT;
+
+ALTER TABLE "Course"
+ADD COLUMN IF NOT EXISTS "descriptionEs" TEXT;
   `);
 }
 
-async function doesCourseColumnExist(columnName: "programContent" | "titleFr" | "descriptionFr") {
+async function doesCourseColumnExist(columnName: "programContent" | "titleFr" | "descriptionFr" | "titleEs" | "descriptionEs") {
   try {
     const rows = await prisma.$queryRaw<Array<{ exists: boolean }>>`
       SELECT EXISTS (
@@ -668,16 +678,26 @@ export async function GET(request: NextRequest) {
       pendingEnrollmentRequestCount = Number(rows[0]?.count ?? 0);
     }
 
-    const courseFrenchById = new Map<string, { titleFr: string | null; descriptionFr: string | null }>();
+    const courseLocalizedById = new Map<
+      string,
+      { titleFr: string | null; descriptionFr: string | null; titleEs: string | null; descriptionEs: string | null }
+    >();
     if (courses.length) {
       const courseIds = courses.map((course) => course.id);
-      const rows = await prisma.$queryRaw<Array<{ id: string; titleFr: string | null; descriptionFr: string | null }>>`
-        SELECT "id", "titleFr", "descriptionFr"
+      const rows = await prisma
+        .$queryRaw<Array<{ id: string; titleFr: string | null; descriptionFr: string | null; titleEs: string | null; descriptionEs: string | null }>>`
+        SELECT "id", "titleFr", "descriptionFr", "titleEs", "descriptionEs"
         FROM "Course"
         WHERE "id" IN (${Prisma.join(courseIds)})
-      `.catch(() => []);
+      `
+        .catch(() => []);
       for (const row of rows) {
-        courseFrenchById.set(row.id, { titleFr: row.titleFr ?? null, descriptionFr: row.descriptionFr ?? null });
+        courseLocalizedById.set(row.id, {
+          titleFr: row.titleFr ?? null,
+          descriptionFr: row.descriptionFr ?? null,
+          titleEs: row.titleEs ?? null,
+          descriptionEs: row.descriptionEs ?? null,
+        });
       }
     }
 
@@ -685,14 +705,17 @@ export async function GET(request: NextRequest) {
       viewerId: user.id,
       courses: courses.map((course) => {
         const myEnrollment = course.enrollments.find((item) => item.studentId === user.id) ?? null;
-        const french = courseFrenchById.get(course.id) ?? { titleFr: null, descriptionFr: null };
+        const localized =
+          courseLocalizedById.get(course.id) ?? { titleFr: null, descriptionFr: null, titleEs: null, descriptionEs: null };
         return {
           id: course.id,
           code: course.code,
           title: course.title,
-          titleFr: french.titleFr,
+          titleFr: localized.titleFr,
+          titleEs: localized.titleEs,
           description: course.description,
-          descriptionFr: french.descriptionFr,
+          descriptionFr: localized.descriptionFr,
+          descriptionEs: localized.descriptionEs,
           programDetails: parseCourseProgramContent(course.programContent),
           startDate: course.startDate?.toISOString() ?? null,
           endDate: course.endDate?.toISOString() ?? null,
@@ -754,6 +777,7 @@ export async function POST(request: NextRequest) {
     const body = (await request.json()) as CreateBody;
     const title = body.title?.trim() ?? "";
     const titleFrInput = body.titleFr;
+    const titleEsInput = body.titleEs;
     
     const normalizedProgramDetails = normalizeCourseProgramDetailsInput(body.programDetails);
     if (!normalizedProgramDetails.ok) {
@@ -762,6 +786,7 @@ export async function POST(request: NextRequest) {
     const serializedProgramContent = serializeCourseProgramContent(normalizedProgramDetails.value);
     const description = normalizeDescription(body.description);
     const descriptionFr = normalizeDescription(body.descriptionFr);
+    const descriptionEs = normalizeDescription(body.descriptionEs);
     const startDate = parseCourseDateInput(body.startDate);
     const endDate = parseCourseDateInput(body.endDate);
     const visibility =
@@ -778,6 +803,15 @@ export async function POST(request: NextRequest) {
       const titleFrError = validateCourseTitle(titleFr ?? "");
       if (titleFrError) return NextResponse.json({ error: titleFrError }, { status: 400 });
     }
+
+    const titleEs =
+      titleEsInput === undefined || titleEsInput === null
+        ? null
+        : String(titleEsInput).trim();
+    if (titleEsInput !== undefined) {
+      const titleEsError = validateCourseTitle(titleEs ?? "");
+      if (titleEsError) return NextResponse.json({ error: titleEsError }, { status: 400 });
+    }
     
     if (!startDate || !endDate) {
       return NextResponse.json({ error: "Course start date and end date are required." }, { status: 400 });
@@ -791,6 +825,12 @@ export async function POST(request: NextRequest) {
       );
     }
     if ((body.descriptionFr ?? "").toString().length > COURSE_DESCRIPTION_MAX_LENGTH) {
+      return NextResponse.json(
+        { error: `Course description must not exceed ${COURSE_DESCRIPTION_MAX_LENGTH} characters.` },
+        { status: 400 }
+      );
+    }
+    if ((body.descriptionEs ?? "").toString().length > COURSE_DESCRIPTION_MAX_LENGTH) {
       return NextResponse.json(
         { error: `Course description must not exceed ${COURSE_DESCRIPTION_MAX_LENGTH} characters.` },
         { status: 400 }
@@ -875,6 +915,13 @@ export async function POST(request: NextRequest) {
         WHERE "id" = ${course.id}
       `.catch(() => {});
 
+      await tx.$executeRaw`
+        UPDATE "Course"
+        SET "titleEs" = ${titleEs},
+            "descriptionEs" = ${descriptionEs}
+        WHERE "id" = ${course.id}
+      `.catch(() => {});
+
       return course;
     });
 
@@ -927,8 +974,10 @@ export async function POST(request: NextRequest) {
           code: created.code,
           title: created.title,
           titleFr,
+          titleEs,
           description: created.description,
           descriptionFr,
+          descriptionEs,
           programDetails: normalizedProgramDetails.value,
           startDate: created.startDate?.toISOString() ?? null,
           endDate: created.endDate?.toISOString() ?? null,
@@ -986,12 +1035,14 @@ export async function PATCH(request: NextRequest) {
     }
 
     let existing:
-      | {
+        | {
           id: string;
           title: string;
           titleFr: string | null;
+          titleEs: string | null;
           description: string | null;
           descriptionFr: string | null;
+          descriptionEs: string | null;
           programContent: string | null;
           startDate: Date | null;
           endDate: Date | null;
@@ -1015,7 +1066,9 @@ export async function PATCH(request: NextRequest) {
             visibility: true,
           },
         });
-        existing = result ? { ...result, titleFr: null, descriptionFr: null, legacySchema: false } : null;
+        existing = result
+          ? { ...result, titleFr: null, descriptionFr: null, titleEs: null, descriptionEs: null, legacySchema: false }
+          : null;
       } else {
           const result = await prisma.course.findUnique({
           where: { id: courseId },
@@ -1042,7 +1095,15 @@ export async function PATCH(request: NextRequest) {
           } catch {
             programContent = null;
           }
-          existing = { ...result, titleFr: null, descriptionFr: null, programContent, legacySchema: false };
+          existing = {
+            ...result,
+            titleFr: null,
+            descriptionFr: null,
+            titleEs: null,
+            descriptionEs: null,
+            programContent,
+            legacySchema: false,
+          };
         } else {
           existing = null;
         }
@@ -1058,6 +1119,8 @@ export async function PATCH(request: NextRequest) {
             ...legacy,
             titleFr: null,
             descriptionFr: null,
+            titleEs: null,
+            descriptionEs: null,
             programContent: null,
             startDate: null,
             endDate: null,
@@ -1071,23 +1134,29 @@ export async function PATCH(request: NextRequest) {
     }
 
     try {
-      const rows = await prisma.$queryRaw<Array<{ titleFr: string | null; descriptionFr: string | null }>>`
-        SELECT "titleFr", "descriptionFr"
+      const rows = await prisma.$queryRaw<Array<{ titleFr: string | null; descriptionFr: string | null; titleEs: string | null; descriptionEs: string | null }>>`
+        SELECT "titleFr", "descriptionFr", "titleEs", "descriptionEs"
         FROM "Course"
         WHERE "id" = ${courseId}
         LIMIT 1
       `;
       existing.titleFr = rows[0]?.titleFr ?? null;
       existing.descriptionFr = rows[0]?.descriptionFr ?? null;
+      existing.titleEs = rows[0]?.titleEs ?? null;
+      existing.descriptionEs = rows[0]?.descriptionEs ?? null;
     } catch {
       existing.titleFr = null;
       existing.descriptionFr = null;
+      existing.titleEs = null;
+      existing.descriptionEs = null;
     }
 
     const data: Prisma.CourseUpdateInput = {};
     let pendingProgramContentUpdate: string | null | undefined = undefined;
     let pendingTitleFrUpdate: string | null | undefined = undefined;
     let pendingDescriptionFrUpdate: string | null | undefined = undefined;
+    let pendingTitleEsUpdate: string | null | undefined = undefined;
+    let pendingDescriptionEsUpdate: string | null | undefined = undefined;
 
     if (body.title !== undefined) {
       const title = body.title.trim();
@@ -1101,6 +1170,13 @@ export async function PATCH(request: NextRequest) {
       const titleFrError = validateCourseTitle(titleFr);
       if (titleFrError) return NextResponse.json({ error: titleFrError }, { status: 400 });
       pendingTitleFrUpdate = titleFr;
+    }
+
+    if (body.titleEs !== undefined) {
+      const titleEs = String(body.titleEs ?? "").trim();
+      const titleEsError = validateCourseTitle(titleEs);
+      if (titleEsError) return NextResponse.json({ error: titleEsError }, { status: 400 });
+      pendingTitleEsUpdate = titleEs || null;
     }
 
     if (body.description !== undefined) {
@@ -1121,6 +1197,16 @@ export async function PATCH(request: NextRequest) {
         );
       }
       pendingDescriptionFrUpdate = normalizeDescription(body.descriptionFr);
+    }
+
+    if (body.descriptionEs !== undefined) {
+      if (typeof body.descriptionEs === "string" && body.descriptionEs.length > COURSE_DESCRIPTION_MAX_LENGTH) {
+        return NextResponse.json(
+          { error: `Course description must not exceed ${COURSE_DESCRIPTION_MAX_LENGTH} characters.` },
+          { status: 400 }
+        );
+      }
+      pendingDescriptionEsUpdate = normalizeDescription(body.descriptionEs);
     }
 
     
@@ -1190,7 +1276,9 @@ export async function PATCH(request: NextRequest) {
     const hasRawFallbackUpdates =
       pendingProgramContentUpdate !== undefined ||
       pendingTitleFrUpdate !== undefined ||
-      pendingDescriptionFrUpdate !== undefined;
+      pendingDescriptionFrUpdate !== undefined ||
+      pendingTitleEsUpdate !== undefined ||
+      pendingDescriptionEsUpdate !== undefined;
 
     if (!hasDirectDataUpdates && !hasRawFallbackUpdates) {
       if (!Array.isArray(studentIds) && !Array.isArray(departmentHeadIds)) {
@@ -1356,6 +1444,17 @@ export async function PATCH(request: NextRequest) {
           WHERE "id" = ${courseId}
         `.catch(() => {});
       }
+      if (pendingTitleEsUpdate !== undefined || pendingDescriptionEsUpdate !== undefined) {
+        const nextTitleEs = pendingTitleEsUpdate !== undefined ? pendingTitleEsUpdate : existing.titleEs;
+        const nextDescriptionEs =
+          pendingDescriptionEsUpdate !== undefined ? pendingDescriptionEsUpdate : existing.descriptionEs;
+        await tx.$executeRaw`
+          UPDATE "Course"
+          SET "titleEs" = ${nextTitleEs},
+              "descriptionEs" = ${nextDescriptionEs}
+          WHERE "id" = ${courseId}
+        `.catch(() => {});
+      }
       return updatedCourse;
     });
 
@@ -1376,6 +1475,9 @@ export async function PATCH(request: NextRequest) {
     const updatedTitleFr = pendingTitleFrUpdate !== undefined ? pendingTitleFrUpdate : existing.titleFr;
     const updatedDescriptionFr =
       pendingDescriptionFrUpdate !== undefined ? pendingDescriptionFrUpdate : existing.descriptionFr;
+    const updatedTitleEs = pendingTitleEsUpdate !== undefined ? pendingTitleEsUpdate : existing.titleEs;
+    const updatedDescriptionEs =
+      pendingDescriptionEsUpdate !== undefined ? pendingDescriptionEsUpdate : existing.descriptionEs;
 
     return NextResponse.json({
       ok: true,
@@ -1384,8 +1486,10 @@ export async function PATCH(request: NextRequest) {
         code: updated.code,
         title: updated.title,
         titleFr: updatedTitleFr,
+        titleEs: updatedTitleEs,
         description: updated.description,
         descriptionFr: updatedDescriptionFr,
+        descriptionEs: updatedDescriptionEs,
         programDetails: updatedProgramDetails,
         startDate: existing.legacySchema ? null : updatedStartDate?.toISOString() ?? null,
         endDate: existing.legacySchema ? null : updatedEndDate?.toISOString() ?? null,

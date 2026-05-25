@@ -31,12 +31,16 @@ type CreateBody = {
   visibility?: ProgramVisibilityValue;
   programType?: string | null;
   programTypeFr?: string | null;
+  programTypeEs?: string | null;
   programDuration?: string | null;
   programDurationFr?: string | null;
+  programDurationEs?: string | null;
   degreeLevel?: string | null;
   degreeLevelFr?: string | null;
+  degreeLevelEs?: string | null;
   fieldOfStudy?: string | null;
   fieldOfStudyFr?: string | null;
+  fieldOfStudyEs?: string | null;
   programDetails?: ProgramDetailsInput;
   courseIds?: string[];
 };
@@ -57,12 +61,16 @@ type ProgramRecord = {
   programContent: string | null;
   programType: string | null;
   programTypeFr: string | null;
+  programTypeEs: string | null;
   programDuration: string | null;
   programDurationFr: string | null;
+  programDurationEs: string | null;
   degreeLevel: string | null;
   degreeLevelFr: string | null;
+  degreeLevelEs: string | null;
   fieldOfStudy: string | null;
   fieldOfStudyFr: string | null;
+  fieldOfStudyEs: string | null;
   sourceLanguage: string;
   translations: Prisma.JsonValue | null;
   visibility: ProgramVisibilityValue;
@@ -74,6 +82,7 @@ type CourseOption = {
   code: string;
   title: string;
   titleFr: string | null;
+  titleEs: string | null;
 };
 
 type RawProgramRow = {
@@ -84,12 +93,16 @@ type RawProgramRow = {
   programContent: string | null;
   programType: string | null;
   programTypeFr: string | null;
+  programTypeEs: string | null;
   programDuration: string | null;
   programDurationFr: string | null;
+  programDurationEs: string | null;
   degreeLevel: string | null;
   degreeLevelFr: string | null;
+  degreeLevelEs: string | null;
   fieldOfStudy: string | null;
   fieldOfStudyFr: string | null;
+  fieldOfStudyEs: string | null;
   sourceLanguage: string;
   translations: Prisma.JsonValue | null;
   visibility: ProgramVisibilityValue;
@@ -102,6 +115,7 @@ type RawProgramCourseRow = {
   code: string;
   title: string;
   titleFr: string | null;
+  titleEs: string | null;
 };
 
 const PROGRAM_TYPE_ONLINE = "ONLINE" as const;
@@ -112,6 +126,12 @@ function defaultProgramTypeFr(value: ProgramTypeValue | null) {
   if (!value) return null;
   if (value === PROGRAM_TYPE_ONLINE) return "En ligne";
   return "Sur le campus";
+}
+
+function defaultProgramTypeEs(value: ProgramTypeValue | null) {
+  if (!value) return null;
+  if (value === PROGRAM_TYPE_ONLINE) return "En línea";
+  return "En el campus";
 }
 
 function parseProgramType(
@@ -218,6 +238,18 @@ ADD COLUMN IF NOT EXISTS "degreeLevelFr" TEXT;
 ALTER TABLE "Program"
 ADD COLUMN IF NOT EXISTS "fieldOfStudyFr" TEXT;
 
+ALTER TABLE "Program"
+ADD COLUMN IF NOT EXISTS "programTypeEs" TEXT;
+
+ALTER TABLE "Program"
+ADD COLUMN IF NOT EXISTS "programDurationEs" TEXT;
+
+ALTER TABLE "Program"
+ADD COLUMN IF NOT EXISTS "degreeLevelEs" TEXT;
+
+ALTER TABLE "Program"
+ADD COLUMN IF NOT EXISTS "fieldOfStudyEs" TEXT;
+
 DO $$ BEGIN
   IF NOT EXISTS (
     SELECT 1
@@ -284,19 +316,50 @@ async function getProgramById(programId: string): Promise<ProgramRecord | null> 
         Array<{
           degreeLevelFr: string | null;
           fieldOfStudyFr: string | null;
+          degreeLevelEs: string | null;
+          fieldOfStudyEs: string | null;
           programType: string | null;
           programTypeFr: string | null;
+          programTypeEs: string | null;
           programDuration: string | null;
           programDurationFr: string | null;
+          programDurationEs: string | null;
         }>
       >`
-        SELECT "degreeLevelFr", "fieldOfStudyFr", "programType", "programTypeFr", "programDuration", "programDurationFr"
+        SELECT "degreeLevelFr", "fieldOfStudyFr", "degreeLevelEs", "fieldOfStudyEs",
+               "programType", "programTypeFr", "programTypeEs",
+               "programDuration", "programDurationFr", "programDurationEs"
         FROM "Program"
         WHERE "id" = ${programId}
         LIMIT 1
       `
-      .then((rows) => rows[0] ?? { degreeLevelFr: null, fieldOfStudyFr: null, programType: null, programTypeFr: null, programDuration: null, programDurationFr: null })
-      .catch(() => ({ degreeLevelFr: null, fieldOfStudyFr: null, programType: null, programTypeFr: null, programDuration: null, programDurationFr: null }));
+      .then(
+        (rows) =>
+          rows[0] ?? {
+            degreeLevelFr: null,
+            fieldOfStudyFr: null,
+            degreeLevelEs: null,
+            fieldOfStudyEs: null,
+            programType: null,
+            programTypeFr: null,
+            programTypeEs: null,
+            programDuration: null,
+            programDurationFr: null,
+            programDurationEs: null,
+          }
+      )
+      .catch(() => ({
+        degreeLevelFr: null,
+        fieldOfStudyFr: null,
+        degreeLevelEs: null,
+        fieldOfStudyEs: null,
+        programType: null,
+        programTypeFr: null,
+        programTypeEs: null,
+        programDuration: null,
+        programDurationFr: null,
+        programDurationEs: null,
+      }));
 
     return {
       id: found.id,
@@ -306,12 +369,16 @@ async function getProgramById(programId: string): Promise<ProgramRecord | null> 
       programContent: found.programContent,
       programType: french.programType ?? null,
       programTypeFr: french.programTypeFr ?? null,
+      programTypeEs: french.programTypeEs ?? null,
       programDuration: french.programDuration ?? null,
       programDurationFr: french.programDurationFr ?? null,
+      programDurationEs: french.programDurationEs ?? null,
       degreeLevel: found.degreeLevel ?? null,
       degreeLevelFr: french.degreeLevelFr ?? null,
+      degreeLevelEs: french.degreeLevelEs ?? null,
       fieldOfStudy: found.fieldOfStudy ?? null,
       fieldOfStudyFr: french.fieldOfStudyFr ?? null,
+      fieldOfStudyEs: french.fieldOfStudyEs ?? null,
       sourceLanguage: found.sourceLanguage,
       translations: found.translations as Prisma.JsonValue | null,
       visibility: found.visibility as ProgramVisibilityValue,
@@ -320,7 +387,12 @@ async function getProgramById(programId: string): Promise<ProgramRecord | null> 
   }
 
   const rows = await prisma.$queryRaw<RawProgramRow[]>`
-    SELECT "id", "code", "title", "description", "programContent", "programType", "programTypeFr", "programDuration", "programDurationFr", "degreeLevel", "degreeLevelFr", "fieldOfStudy", "fieldOfStudyFr", "sourceLanguage", "translations", "visibility"::text AS "visibility", "createdAt"
+    SELECT "id", "code", "title", "description", "programContent",
+           "programType", "programTypeFr", "programTypeEs",
+           "programDuration", "programDurationFr", "programDurationEs",
+           "degreeLevel", "degreeLevelFr", "degreeLevelEs",
+           "fieldOfStudy", "fieldOfStudyFr", "fieldOfStudyEs",
+           "sourceLanguage", "translations", "visibility"::text AS "visibility", "createdAt"
     FROM "Program"
     WHERE "id" = ${programId}
     LIMIT 1
@@ -368,9 +440,15 @@ async function listProgramsWithCourses() {
             programTypeFr: string | null;
             programDuration: string | null;
             programDurationFr: string | null;
+            degreeLevelEs: string | null;
+            fieldOfStudyEs: string | null;
+            programTypeEs: string | null;
+            programDurationEs: string | null;
           }>
         >`
-          SELECT "id", "degreeLevelFr", "fieldOfStudyFr", "programType", "programTypeFr", "programDuration", "programDurationFr"
+          SELECT "id",
+                 "degreeLevelFr", "fieldOfStudyFr", "programType", "programTypeFr", "programDuration", "programDurationFr",
+                 "degreeLevelEs", "fieldOfStudyEs", "programTypeEs", "programDurationEs"
           FROM "Program"
           WHERE "id" IN (${Prisma.join(programIds)})
         `.catch(() => [])
@@ -386,19 +464,21 @@ async function listProgramsWithCourses() {
     }
     const courseIds = Array.from(courseIdSet);
     const courseFrenchRows = courseIds.length
-      ? await prisma.$queryRaw<Array<{ id: string; titleFr: string | null }>>`
-          SELECT "id", "titleFr"
+      ? await prisma.$queryRaw<Array<{ id: string; titleFr: string | null; titleEs: string | null }>>`
+          SELECT "id", "titleFr", "titleEs"
           FROM "Course"
           WHERE "id" IN (${Prisma.join(courseIds)})
         `.catch(() => [])
       : [];
     const courseTitleFrById = new Map(courseFrenchRows.map((row) => [row.id, row.titleFr ?? null]));
+    const courseTitleEsById = new Map(courseFrenchRows.map((row) => [row.id, row.titleEs ?? null]));
 
     const withFrenchTitle = (course: { id: string; code: string; title: string }): CourseOption => ({
       id: course.id,
       code: course.code,
       title: course.title,
       titleFr: courseTitleFrById.get(course.id) ?? null,
+      titleEs: courseTitleEsById.get(course.id) ?? null,
     });
 
     return {
@@ -410,12 +490,16 @@ async function listProgramsWithCourses() {
         programDetails: parseProgramContent(program.programContent),
         programType: programFrenchById.get(program.id)?.programType ?? null,
         programTypeFr: programFrenchById.get(program.id)?.programTypeFr ?? null,
+        programTypeEs: programFrenchById.get(program.id)?.programTypeEs ?? null,
         degreeLevel: program.degreeLevel ?? null,
         degreeLevelFr: programFrenchById.get(program.id)?.degreeLevelFr ?? null,
+        degreeLevelEs: programFrenchById.get(program.id)?.degreeLevelEs ?? null,
         fieldOfStudy: program.fieldOfStudy ?? null,
         fieldOfStudyFr: programFrenchById.get(program.id)?.fieldOfStudyFr ?? null,
+        fieldOfStudyEs: programFrenchById.get(program.id)?.fieldOfStudyEs ?? null,
         programDuration: programFrenchById.get(program.id)?.programDuration ?? null,
         programDurationFr: programFrenchById.get(program.id)?.programDurationFr ?? null,
+        programDurationEs: programFrenchById.get(program.id)?.programDurationEs ?? null,
         sourceLanguage: program.sourceLanguage,
         translations: program.translations,
         visibility: program.visibility as ProgramVisibilityValue,
@@ -427,12 +511,17 @@ async function listProgramsWithCourses() {
   }
 
   const programs = await prisma.$queryRaw<RawProgramRow[]>`
-    SELECT "id", "code", "title", "description", "programContent", "programType", "programTypeFr", "programDuration", "programDurationFr", "degreeLevel", "degreeLevelFr", "fieldOfStudy", "fieldOfStudyFr", "sourceLanguage", "translations", "visibility"::text AS "visibility", "createdAt"
+    SELECT "id", "code", "title", "description", "programContent",
+           "programType", "programTypeFr", "programTypeEs",
+           "programDuration", "programDurationFr", "programDurationEs",
+           "degreeLevel", "degreeLevelFr", "degreeLevelEs",
+           "fieldOfStudy", "fieldOfStudyFr", "fieldOfStudyEs",
+           "sourceLanguage", "translations", "visibility"::text AS "visibility", "createdAt"
     FROM "Program"
     ORDER BY "createdAt" DESC
   `;
   const courses = await prisma.$queryRaw<CourseOption[]>`
-    SELECT "id", "code", "title", "titleFr"
+    SELECT "id", "code", "title", "titleFr", "titleEs"
     FROM "Course"
     ORDER BY "title" ASC
   `;
@@ -440,7 +529,7 @@ async function listProgramsWithCourses() {
   const programIds = programs.map((item) => item.id);
   const relations = programIds.length
     ? await prisma.$queryRaw<RawProgramCourseRow[]>`
-        SELECT pc."programId", c."id", c."code", c."title", c."titleFr"
+        SELECT pc."programId", c."id", c."code", c."title", c."titleFr", c."titleEs"
         FROM "ProgramCourse" pc
         JOIN "Course" c ON c."id" = pc."courseId"
         WHERE pc."programId" IN (${Prisma.join(programIds)})
@@ -456,6 +545,7 @@ async function listProgramsWithCourses() {
       code: relation.code,
       title: relation.title,
       titleFr: relation.titleFr ?? null,
+      titleEs: relation.titleEs ?? null,
     });
     relationMap.set(relation.programId, current);
   }
@@ -469,12 +559,16 @@ async function listProgramsWithCourses() {
       programDetails: parseProgramContent(program.programContent),
       programType: program.programType ?? null,
       programTypeFr: program.programTypeFr ?? null,
+      programTypeEs: program.programTypeEs ?? null,
       programDuration: program.programDuration ?? null,
       programDurationFr: program.programDurationFr ?? null,
+      programDurationEs: program.programDurationEs ?? null,
       degreeLevel: program.degreeLevel ?? null,
       fieldOfStudy: program.fieldOfStudy ?? null,
       degreeLevelFr: program.degreeLevelFr ?? null,
       fieldOfStudyFr: program.fieldOfStudyFr ?? null,
+      degreeLevelEs: program.degreeLevelEs ?? null,
+      fieldOfStudyEs: program.fieldOfStudyEs ?? null,
       sourceLanguage: program.sourceLanguage,
       translations: program.translations,
       visibility: program.visibility,
@@ -552,12 +646,16 @@ export async function GET() {
         description: program.description,
         programType: program.programType ?? null,
         programTypeFr: program.programTypeFr ?? null,
+        programTypeEs: program.programTypeEs ?? null,
         programDuration: program.programDuration ?? null,
         programDurationFr: program.programDurationFr ?? null,
+        programDurationEs: program.programDurationEs ?? null,
         degreeLevel: program.degreeLevel ?? null,
         degreeLevelFr: program.degreeLevelFr ?? null,
+        degreeLevelEs: program.degreeLevelEs ?? null,
         fieldOfStudy: program.fieldOfStudy ?? null,
         fieldOfStudyFr: program.fieldOfStudyFr ?? null,
+        fieldOfStudyEs: program.fieldOfStudyEs ?? null,
         programDetails: program.programDetails,
         sourceLanguage: program.sourceLanguage,
         translations: program.translations,
@@ -611,20 +709,29 @@ export async function POST(request: NextRequest) {
     const courseIdsRaw = Array.isArray(body.courseIds) ? body.courseIds : [];
     const degreeLevelFr =
       typeof body.degreeLevelFr === "string" ? body.degreeLevelFr.trim() || null : body.degreeLevelFr ?? null;
+    const degreeLevelEs =
+      typeof body.degreeLevelEs === "string" ? body.degreeLevelEs.trim() || null : body.degreeLevelEs ?? null;
     const fieldOfStudyFr =
       typeof body.fieldOfStudyFr === "string" ? body.fieldOfStudyFr.trim() || null : body.fieldOfStudyFr ?? null;
+    const fieldOfStudyEs =
+      typeof body.fieldOfStudyEs === "string" ? body.fieldOfStudyEs.trim() || null : body.fieldOfStudyEs ?? null;
     const programDuration =
       typeof body.programDuration === "string" ? body.programDuration.trim() || null : body.programDuration ?? null;
     const programDurationFr =
       typeof body.programDurationFr === "string" ? body.programDurationFr.trim() || null : body.programDurationFr ?? null;
+    const programDurationEs =
+      typeof body.programDurationEs === "string" ? body.programDurationEs.trim() || null : body.programDurationEs ?? null;
     const programTypeFr =
       typeof body.programTypeFr === "string" ? body.programTypeFr.trim() || null : body.programTypeFr ?? null;
+    const programTypeEs =
+      typeof body.programTypeEs === "string" ? body.programTypeEs.trim() || null : body.programTypeEs ?? null;
     const programTypeParsed = parseProgramType(body.programType);
     if (!programTypeParsed.ok) {
       return NextResponse.json({ error: "Invalid `programType` value." }, { status: 400 });
     }
     const programType = programTypeParsed.value ?? null;
     const normalizedProgramTypeFr = programTypeFr ?? defaultProgramTypeFr(programType);
+    const normalizedProgramTypeEs = programTypeEs ?? defaultProgramTypeEs(programType);
 
     const titleError = validateProgramTitle(title);
     if (titleError) return NextResponse.json({ error: titleError }, { status: 400 });
@@ -660,11 +767,15 @@ export async function POST(request: NextRequest) {
         await tx.$executeRaw`
           UPDATE "Program"
           SET "degreeLevelFr" = ${degreeLevelFr},
+              "degreeLevelEs" = ${degreeLevelEs},
               "fieldOfStudyFr" = ${fieldOfStudyFr},
+              "fieldOfStudyEs" = ${fieldOfStudyEs},
               "programType" = ${programType},
               "programTypeFr" = ${normalizedProgramTypeFr},
+              "programTypeEs" = ${normalizedProgramTypeEs},
               "programDuration" = ${programDuration},
-              "programDurationFr" = ${programDurationFr}
+              "programDurationFr" = ${programDurationFr},
+              "programDurationEs" = ${programDurationEs}
           WHERE "id" = ${program.id}
         `.catch(() => {});
 
@@ -685,8 +796,22 @@ export async function POST(request: NextRequest) {
       createdId = makeId("prg");
       await prisma.$transaction(async (tx) => {
         await tx.$executeRaw`
-          INSERT INTO "Program" ("id", "code", "title", "description", "programContent", "programType", "programTypeFr", "programDuration", "programDurationFr", "degreeLevel", "degreeLevelFr", "fieldOfStudy", "fieldOfStudyFr", "sourceLanguage", "translations", "visibility", "createdAt", "updatedAt")
-          VALUES (${createdId}, ${code}, ${title}, ${normalizedDescription}, ${serializedProgramContent}, ${programType}, ${normalizedProgramTypeFr}, ${programDuration}, ${programDurationFr}, ${body.degreeLevel ?? null}, ${degreeLevelFr}, ${body.fieldOfStudy ?? null}, ${fieldOfStudyFr}, ${sourceLanguage}, ${JSON.stringify(locPayload.data.translations)}::jsonb, CAST(${visibility} AS "ProgramVisibility"), NOW(), NOW())
+          INSERT INTO "Program" (
+            "id", "code", "title", "description", "programContent",
+            "programType", "programTypeFr", "programTypeEs",
+            "programDuration", "programDurationFr", "programDurationEs",
+            "degreeLevel", "degreeLevelFr", "degreeLevelEs",
+            "fieldOfStudy", "fieldOfStudyFr", "fieldOfStudyEs",
+            "sourceLanguage", "translations", "visibility", "createdAt", "updatedAt"
+          )
+          VALUES (
+            ${createdId}, ${code}, ${title}, ${normalizedDescription}, ${serializedProgramContent},
+            ${programType}, ${normalizedProgramTypeFr}, ${normalizedProgramTypeEs},
+            ${programDuration}, ${programDurationFr}, ${programDurationEs},
+            ${body.degreeLevel ?? null}, ${degreeLevelFr}, ${degreeLevelEs},
+            ${body.fieldOfStudy ?? null}, ${fieldOfStudyFr}, ${fieldOfStudyEs},
+            ${sourceLanguage}, ${JSON.stringify(locPayload.data.translations)}::jsonb, CAST(${visibility} AS "ProgramVisibility"), NOW(), NOW()
+          )
         `;
 
         if (coursesValidation.ids.length) {
@@ -706,17 +831,21 @@ export async function POST(request: NextRequest) {
           code,
           title,
           description: normalizedDescription,
-          programType,
-          programTypeFr: normalizedProgramTypeFr,
-          programDuration,
-          programDurationFr,
-          degreeLevel: body.degreeLevel ?? null,
-          degreeLevelFr,
-          fieldOfStudy: body.fieldOfStudy ?? null,
-          fieldOfStudyFr,
-          programDetails: normalizedProgramDetails.value,
-          sourceLanguage,
-          translations: locPayload.data.translations,
+        programType,
+        programTypeFr: normalizedProgramTypeFr,
+        programTypeEs: normalizedProgramTypeEs,
+        programDuration,
+        programDurationFr,
+        programDurationEs,
+        degreeLevel: body.degreeLevel ?? null,
+        degreeLevelFr,
+        degreeLevelEs,
+        fieldOfStudy: body.fieldOfStudy ?? null,
+        fieldOfStudyFr,
+        fieldOfStudyEs,
+        programDetails: normalizedProgramDetails.value,
+        sourceLanguage,
+        translations: locPayload.data.translations,
           visibility,
           courseCount: coursesValidation.ids.length,
           courses: coursesValidation.ids,
@@ -783,12 +912,24 @@ export async function PATCH(request: NextRequest) {
         : typeof body.degreeLevelFr === "string"
           ? body.degreeLevelFr.trim() || null
           : body.degreeLevelFr ?? null;
+    const degreeLevelEs =
+      body.degreeLevelEs === undefined
+        ? undefined
+        : typeof body.degreeLevelEs === "string"
+          ? body.degreeLevelEs.trim() || null
+          : body.degreeLevelEs ?? null;
     const fieldOfStudyFr =
       body.fieldOfStudyFr === undefined
         ? undefined
         : typeof body.fieldOfStudyFr === "string"
           ? body.fieldOfStudyFr.trim() || null
           : body.fieldOfStudyFr ?? null;
+    const fieldOfStudyEs =
+      body.fieldOfStudyEs === undefined
+        ? undefined
+        : typeof body.fieldOfStudyEs === "string"
+          ? body.fieldOfStudyEs.trim() || null
+          : body.fieldOfStudyEs ?? null;
     const programDuration =
       body.programDuration === undefined
         ? undefined
@@ -801,12 +942,24 @@ export async function PATCH(request: NextRequest) {
         : typeof body.programDurationFr === "string"
           ? body.programDurationFr.trim() || null
           : body.programDurationFr ?? null;
+    const programDurationEs =
+      body.programDurationEs === undefined
+        ? undefined
+        : typeof body.programDurationEs === "string"
+          ? body.programDurationEs.trim() || null
+          : body.programDurationEs ?? null;
     const programTypeFr =
       body.programTypeFr === undefined
         ? undefined
         : typeof body.programTypeFr === "string"
           ? body.programTypeFr.trim() || null
           : body.programTypeFr ?? null;
+    const programTypeEs =
+      body.programTypeEs === undefined
+        ? undefined
+        : typeof body.programTypeEs === "string"
+          ? body.programTypeEs.trim() || null
+          : body.programTypeEs ?? null;
     const programTypeParsed = parseProgramType(body.programType);
     if (!programTypeParsed.ok) {
       return NextResponse.json({ error: "Invalid `programType` value." }, { status: 400 });
@@ -850,27 +1003,40 @@ export async function PATCH(request: NextRequest) {
         await tx.program.update({ where: { id: programId }, data });
         if (
           degreeLevelFr !== undefined ||
+          degreeLevelEs !== undefined ||
           fieldOfStudyFr !== undefined ||
+          fieldOfStudyEs !== undefined ||
           programType !== undefined ||
           programTypeFr !== undefined ||
+          programTypeEs !== undefined ||
           programDuration !== undefined ||
-          programDurationFr !== undefined
+          programDurationFr !== undefined ||
+          programDurationEs !== undefined
         ) {
           const nextDegreeLevelFr = degreeLevelFr !== undefined ? degreeLevelFr : existing.degreeLevelFr;
+          const nextDegreeLevelEs = degreeLevelEs !== undefined ? degreeLevelEs : existing.degreeLevelEs;
           const nextFieldOfStudyFr = fieldOfStudyFr !== undefined ? fieldOfStudyFr : existing.fieldOfStudyFr;
+          const nextFieldOfStudyEs = fieldOfStudyEs !== undefined ? fieldOfStudyEs : existing.fieldOfStudyEs;
           const nextProgramType = programType !== undefined ? programType : existing.programType;
           const nextProgramTypeFr =
             programTypeFr !== undefined ? programTypeFr : existing.programTypeFr ?? defaultProgramTypeFr((nextProgramType as ProgramTypeValue | null) ?? null);
+          const nextProgramTypeEs =
+            programTypeEs !== undefined ? programTypeEs : existing.programTypeEs ?? defaultProgramTypeEs((nextProgramType as ProgramTypeValue | null) ?? null);
           const nextProgramDuration = programDuration !== undefined ? programDuration : existing.programDuration;
           const nextProgramDurationFr = programDurationFr !== undefined ? programDurationFr : existing.programDurationFr;
+          const nextProgramDurationEs = programDurationEs !== undefined ? programDurationEs : existing.programDurationEs;
           await tx.$executeRaw`
             UPDATE "Program"
             SET "degreeLevelFr" = ${nextDegreeLevelFr},
+                "degreeLevelEs" = ${nextDegreeLevelEs},
                 "fieldOfStudyFr" = ${nextFieldOfStudyFr},
+                "fieldOfStudyEs" = ${nextFieldOfStudyEs},
                 "programType" = ${nextProgramType},
                 "programTypeFr" = ${nextProgramTypeFr},
+                "programTypeEs" = ${nextProgramTypeEs},
                 "programDuration" = ${nextProgramDuration},
-                "programDurationFr" = ${nextProgramDurationFr}
+                "programDurationFr" = ${nextProgramDurationFr},
+                "programDurationEs" = ${nextProgramDurationEs}
             WHERE "id" = ${programId}
           `.catch(() => {});
         }
@@ -894,12 +1060,17 @@ export async function PATCH(request: NextRequest) {
       const nextDegreeLevel = body.degreeLevel !== undefined ? body.degreeLevel ?? null : existing.degreeLevel;
       const nextFieldOfStudy = body.fieldOfStudy !== undefined ? body.fieldOfStudy ?? null : existing.fieldOfStudy;
       const nextDegreeLevelFr = degreeLevelFr !== undefined ? degreeLevelFr : existing.degreeLevelFr;
+      const nextDegreeLevelEs = degreeLevelEs !== undefined ? degreeLevelEs : existing.degreeLevelEs;
       const nextFieldOfStudyFr = fieldOfStudyFr !== undefined ? fieldOfStudyFr : existing.fieldOfStudyFr;
+      const nextFieldOfStudyEs = fieldOfStudyEs !== undefined ? fieldOfStudyEs : existing.fieldOfStudyEs;
       const nextProgramType = programType !== undefined ? programType : existing.programType;
       const nextProgramTypeFr =
         programTypeFr !== undefined ? programTypeFr : existing.programTypeFr ?? defaultProgramTypeFr((nextProgramType as ProgramTypeValue | null) ?? null);
+      const nextProgramTypeEs =
+        programTypeEs !== undefined ? programTypeEs : existing.programTypeEs ?? defaultProgramTypeEs((nextProgramType as ProgramTypeValue | null) ?? null);
       const nextProgramDuration = programDuration !== undefined ? programDuration : existing.programDuration;
       const nextProgramDurationFr = programDurationFr !== undefined ? programDurationFr : existing.programDurationFr;
+      const nextProgramDurationEs = programDurationEs !== undefined ? programDurationEs : existing.programDurationEs;
 
       await prisma.$transaction(async (tx) => {
         await tx.$executeRaw`
@@ -909,12 +1080,16 @@ export async function PATCH(request: NextRequest) {
               "programContent" = ${nextProgramContent},
               "degreeLevel" = ${nextDegreeLevel},
               "degreeLevelFr" = ${nextDegreeLevelFr},
+              "degreeLevelEs" = ${nextDegreeLevelEs},
               "fieldOfStudy" = ${nextFieldOfStudy},
               "fieldOfStudyFr" = ${nextFieldOfStudyFr},
+              "fieldOfStudyEs" = ${nextFieldOfStudyEs},
               "programType" = ${nextProgramType},
               "programTypeFr" = ${nextProgramTypeFr},
+              "programTypeEs" = ${nextProgramTypeEs},
               "programDuration" = ${nextProgramDuration},
               "programDurationFr" = ${nextProgramDurationFr},
+              "programDurationEs" = ${nextProgramDurationEs},
               "sourceLanguage" = ${nextSourceLanguage},
               "translations" = ${JSON.stringify(nextTranslations)}::jsonb,
               "visibility" = CAST(${nextVisibility} AS "ProgramVisibility"),
@@ -949,12 +1124,19 @@ export async function PATCH(request: NextRequest) {
           programTypeFr !== undefined
             ? programTypeFr ?? defaultProgramTypeFr((programType as ProgramTypeValue | null) ?? null)
             : existing.programTypeFr ?? defaultProgramTypeFr((existing.programType as ProgramTypeValue | null) ?? null),
+        programTypeEs:
+          programTypeEs !== undefined
+            ? programTypeEs ?? defaultProgramTypeEs((programType as ProgramTypeValue | null) ?? null)
+            : existing.programTypeEs ?? defaultProgramTypeEs((existing.programType as ProgramTypeValue | null) ?? null),
         programDuration: programDuration !== undefined ? programDuration ?? null : existing.programDuration ?? null,
         programDurationFr: programDurationFr !== undefined ? programDurationFr ?? null : existing.programDurationFr ?? null,
+        programDurationEs: programDurationEs !== undefined ? programDurationEs ?? null : existing.programDurationEs ?? null,
         degreeLevel: body.degreeLevel !== undefined ? body.degreeLevel ?? null : existing.degreeLevel ?? null,
         degreeLevelFr: degreeLevelFr !== undefined ? degreeLevelFr : existing.degreeLevelFr ?? null,
+        degreeLevelEs: degreeLevelEs !== undefined ? degreeLevelEs : existing.degreeLevelEs ?? null,
         fieldOfStudy: body.fieldOfStudy !== undefined ? body.fieldOfStudy ?? null : existing.fieldOfStudy ?? null,
         fieldOfStudyFr: fieldOfStudyFr !== undefined ? fieldOfStudyFr : existing.fieldOfStudyFr ?? null,
+        fieldOfStudyEs: fieldOfStudyEs !== undefined ? fieldOfStudyEs : existing.fieldOfStudyEs ?? null,
         sourceLanguage,
         translations: locPayload.data.translations,
         visibility: body.visibility !== undefined ? visibility : existing.visibility,

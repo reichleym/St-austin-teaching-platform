@@ -116,7 +116,8 @@ function AdminImagePicker({
   );
 }
 
-const languageLabelFallback = (language: Language) => (language === "fr" ? "French" : "English");
+const languageLabelFallback = (language: Language) =>
+  language === "fr" ? "French" : language === "es" ? "Spanish" : "English";
 
 function LanguageLegend({
   language,

@@ -27,6 +27,7 @@ type CourseOption = {
   code: string;
   title: string;
   titleFr: string | null;
+  titleEs: string | null;
 };
 
 type ProgramItem = {
@@ -36,12 +37,16 @@ type ProgramItem = {
   description: string | null;
   programType: string | null;
   programTypeFr: string | null;
+  programTypeEs: string | null;
   programDuration: string | null;
   programDurationFr: string | null;
+  programDurationEs: string | null;
   degreeLevel: string | null;
   degreeLevelFr: string | null;
+  degreeLevelEs: string | null;
   fieldOfStudy: string | null;
   fieldOfStudyFr: string | null;
+  fieldOfStudyEs: string | null;
   sourceLanguage: string;
   translations: unknown;
   programDetails: ProgramDetails | null;
@@ -90,6 +95,17 @@ const coerceProgramTypeValueFromFr = (value: string): ProgramTypeValue | "" => {
   return "";
 };
 
+const getProgramTypeEsLabel = (value: ProgramTypeValue) =>
+  value === "ONLINE" ? translate("es", "programType.online") : translate("es", "programType.onCampus");
+
+const coerceProgramTypeValueFromEs = (value: string): ProgramTypeValue | "" => {
+  const normalized = value.trim();
+  if (!normalized) return "";
+  if (normalized === translate("es", "programType.online")) return "ONLINE";
+  if (normalized === translate("es", "programType.onCampus")) return "ON_CAMPUS";
+  return "";
+};
+
 const getDegreeLevelFrOptions = (current: string) => {
   const options = [...DEGREE_LEVEL_OPTIONS_FR] as string[];
   const normalized = current.trim();
@@ -125,12 +141,16 @@ export function ProgramManageEditor({ programId }: Props) {
   const [editTuitionAndFees, setEditTuitionAndFees] = useState("");
   const [editProgramType, setEditProgramType] = useState<ProgramTypeValue | "">("");
   const [editProgramTypeFr, setEditProgramTypeFr] = useState("");
+  const [editProgramTypeEs, setEditProgramTypeEs] = useState("");
   const [editProgramDuration, setEditProgramDuration] = useState("");
   const [editProgramDurationFr, setEditProgramDurationFr] = useState("");
+  const [editProgramDurationEs, setEditProgramDurationEs] = useState("");
   const [editDegreeLevel, setEditDegreeLevel] = useState<DegreeLevelValue | "">("");
   const [editFieldOfStudy, setEditFieldOfStudy] = useState("");
   const [editDegreeLevelFr, setEditDegreeLevelFr] = useState("");
   const [editFieldOfStudyFr, setEditFieldOfStudyFr] = useState("");
+  const [editDegreeLevelEs, setEditDegreeLevelEs] = useState("");
+  const [editFieldOfStudyEs, setEditFieldOfStudyEs] = useState("");
   const [editCourseIds, setEditCourseIds] = useState<string[]>([]);
   const [editCourseSearch, setEditCourseSearch] = useState("");
   const [editPending, setEditPending] = useState(false);
@@ -144,12 +164,16 @@ export function ProgramManageEditor({ programId }: Props) {
     setEditTuitionAndFees(nextProgram.programDetails?.tuitionAndFees ?? "");
     setEditProgramType(coerceProgramTypeValue(nextProgram.programType));
     setEditProgramTypeFr(nextProgram.programTypeFr ?? "");
+    setEditProgramTypeEs(nextProgram.programTypeEs ?? "");
     setEditProgramDuration(nextProgram.programDuration ?? "");
     setEditProgramDurationFr(nextProgram.programDurationFr ?? "");
+    setEditProgramDurationEs(nextProgram.programDurationEs ?? "");
     setEditDegreeLevel(coerceDegreeLevelValue(nextProgram.degreeLevel));
     setEditFieldOfStudy(nextProgram.fieldOfStudy ?? "");
     setEditDegreeLevelFr(nextProgram.degreeLevelFr ?? "");
     setEditFieldOfStudyFr(nextProgram.fieldOfStudyFr ?? "");
+    setEditDegreeLevelEs(nextProgram.degreeLevelEs ?? "");
+    setEditFieldOfStudyEs(nextProgram.fieldOfStudyEs ?? "");
     setEditCourseIds(nextProgram.courses.map((course) => course.id));
     setEditCourseSearch("");
   }, []);
@@ -222,9 +246,14 @@ export function ProgramManageEditor({ programId }: Props) {
     };
   }, [editLocalizations, editSourceLanguage]);
 
-  const languageLabel = (value: Language) => (value === "fr" ? t("french") : t("english"));
+  const languageLabel = (value: Language) =>
+    value === "fr" ? t("french") : value === "es" ? t("spanish") : t("english");
   const getCourseTitle = (course: CourseOption, targetLanguage: Language) =>
-    targetLanguage === "fr" && course.titleFr ? course.titleFr : course.title;
+    targetLanguage === "fr" && course.titleFr
+      ? course.titleFr
+      : targetLanguage === "es" && course.titleEs
+        ? course.titleEs
+        : course.title;
 
   const updateLocalization = (
     targetLanguage: Language,
@@ -399,12 +428,16 @@ export function ProgramManageEditor({ programId }: Props) {
           translations: editLocalizations,
           programType: editProgramType || null,
           programTypeFr: editProgramTypeFr.trim() || null,
+          programTypeEs: editProgramTypeEs.trim() || null,
           programDuration: editProgramDuration.trim() || null,
           programDurationFr: editProgramDurationFr.trim() || null,
+          programDurationEs: editProgramDurationEs.trim() || null,
           degreeLevel: editDegreeLevel || null,
           degreeLevelFr: editDegreeLevelFr.trim() || null,
+          degreeLevelEs: editDegreeLevelEs.trim() || null,
           fieldOfStudy: editFieldOfStudy.trim() || null,
           fieldOfStudyFr: editFieldOfStudyFr.trim() || null,
+          fieldOfStudyEs: editFieldOfStudyEs.trim() || null,
           visibility: editVisibility,
           programDetails: {
             overview: primaryLocalization.overview?.trim() || null,
@@ -508,7 +541,7 @@ export function ProgramManageEditor({ programId }: Props) {
           />
         </label>
 
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-3">
           <label className="grid gap-1.5">
             <span className="brand-label">{`${t("label.programType")} (${t("english")})`}</span>
             <select
@@ -518,6 +551,7 @@ export function ProgramManageEditor({ programId }: Props) {
                 const value = e.currentTarget.value as ProgramTypeValue | "";
                 setEditProgramType(value);
                 setEditProgramTypeFr(value ? getProgramTypeFrLabel(value) : "");
+                setEditProgramTypeEs(value ? getProgramTypeEsLabel(value) : "");
               }}
               required
             >
@@ -544,9 +578,26 @@ export function ProgramManageEditor({ programId }: Props) {
               <option value={translate("fr", "programType.onCampus")}>{translate("fr", "programType.onCampus")}</option>
             </select>
           </label>
+          <label className="grid gap-1.5">
+            <span className="brand-label">{`${t("label.programType")} (${t("spanish")})`}</span>
+            <select
+              className="brand-input"
+              value={editProgramTypeEs}
+              onChange={(e) => {
+                const value = e.currentTarget.value;
+                setEditProgramTypeEs(value);
+                const derived = coerceProgramTypeValueFromEs(value);
+                if (derived) setEditProgramType(derived);
+              }}
+            >
+              <option value="">{translate("es", "placeholder.selectProgramType")}</option>
+              <option value={translate("es", "programType.online")}>{translate("es", "programType.online")}</option>
+              <option value={translate("es", "programType.onCampus")}>{translate("es", "programType.onCampus")}</option>
+            </select>
+          </label>
         </div>
 
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-3">
           <label className="grid gap-1.5">
             <span className="brand-label">{`${t("label.programDuration")} (${t("english")})`}</span>
             <input
@@ -569,9 +620,19 @@ export function ProgramManageEditor({ programId }: Props) {
               required
             />
           </label>
+          <label className="grid gap-1.5">
+            <span className="brand-label">{`${t("label.programDuration")} (${t("spanish")})`}</span>
+            <input
+              className="brand-input"
+              value={editProgramDurationEs}
+              onChange={(e) => setEditProgramDurationEs(e.currentTarget.value)}
+              placeholder={translate("es", "placeholder.programDurationExample")}
+              maxLength={60}
+            />
+          </label>
         </div>
 
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-3">
           <label className="grid gap-1.5">
             <span className="brand-label">{`${t("label.degreeLevel")} (${t("english")})`}</span>
             <select
@@ -601,6 +662,15 @@ export function ProgramManageEditor({ programId }: Props) {
             </select>
           </label>
           <label className="grid gap-1.5">
+            <span className="brand-label">{`${t("label.degreeLevel")} (${t("spanish")})`}</span>
+            <input
+              className="brand-input"
+              value={editDegreeLevelEs}
+              onChange={(e) => setEditDegreeLevelEs(e.currentTarget.value)}
+              maxLength={120}
+            />
+          </label>
+          <label className="grid gap-1.5">
             <span className="brand-label">{`${t("label.fieldOfStudy")} (${t("english")})`}</span>
             <input
               className="brand-input"
@@ -618,6 +688,15 @@ export function ProgramManageEditor({ programId }: Props) {
               onChange={(e) => setEditFieldOfStudyFr(e.currentTarget.value)}
               maxLength={120}
               required
+            />
+          </label>
+          <label className="grid gap-1.5">
+            <span className="brand-label">{`${t("label.fieldOfStudy")} (${t("spanish")})`}</span>
+            <input
+              className="brand-input"
+              value={editFieldOfStudyEs}
+              onChange={(e) => setEditFieldOfStudyEs(e.currentTarget.value)}
+              maxLength={120}
             />
           </label>
         </div>

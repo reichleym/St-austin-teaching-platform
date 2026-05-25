@@ -34,6 +34,7 @@ function AdminImagePicker({
   onUpload?: (result: { publicUrl: string; storageKey: string }) => void;
   compact?: boolean;
 }) {
+  const { t } = useLanguage();
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [error, setError] = useState("");
@@ -60,7 +61,7 @@ function AdminImagePicker({
                   onUpload?.(result);
                 })
                 .catch((err: unknown) => {
-                  const message = err instanceof Error ? err.message : "Failed to upload image.";
+                  const message = err instanceof Error ? err.message : t("error.uploadImage") || "Failed to upload image.";
                   setError(message);
                 })
                 .finally(() => setIsUploading(false));
@@ -73,7 +74,7 @@ function AdminImagePicker({
             className="btn-brand-secondary px-3 py-1.5 text-sm font-semibold disabled:opacity-60"
             disabled={isUploading}
           >
-            {isUploading ? "Uploading…" : "Pick image"}
+            {isUploading ? t("status.uploading") : t("action.pickImage")}
           </button>
           {value ? (
             <button
@@ -82,7 +83,7 @@ function AdminImagePicker({
               className="rounded-md border border-slate-200 bg-white px-3 py-1.5 text-sm font-semibold text-slate-700"
               disabled={isUploading}
             >
-              Clear
+              {t("action.clear")}
             </button>
           ) : null}
         </div>
@@ -93,7 +94,7 @@ function AdminImagePicker({
         value={value}
         onChange={(e) => onChange(e.currentTarget.value)}
         className={compact ? "brand-input text-sm" : "brand-input"}
-        placeholder="Paste an image URL or use Pick image"
+        placeholder={t("dynamicPages.imageUrlPlaceholder") || "Paste an image URL or use Pick image"}
         disabled={isUploading}
       />
 
@@ -102,7 +103,7 @@ function AdminImagePicker({
           <img src={value} alt="" className={compact ? "h-12 w-12 rounded object-cover" : "h-20 w-20 rounded object-cover"} />
           {compact ? null : (
             <div className="min-w-0">
-              <p className="text-sm font-semibold text-gray-700">Current image</p>
+              <p className="text-sm font-semibold text-gray-700">{t("dynamicPages.current") || "Current image"}</p>
               <p className="text-xs text-gray-500 break-all">{value}</p>
             </div>
           )}
@@ -224,7 +225,8 @@ function createDraftTuitionPage(): DynamicPage {
   };
 }
 
-const languageLabelFallback = (language: Language) => (language === "fr" ? "French" : "English");
+const languageLabelFallback = (language: Language) =>
+  language === "fr" ? "French" : language === "es" ? "Spanish" : "English";
 
 function LanguageLegend({
   language,
@@ -249,6 +251,7 @@ function LanguageLegend({
 }
 
 export default function TuitionEditor() {
+  const { t } = useLanguage();
   const [page, setPage] = useState<DynamicPage | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -391,7 +394,7 @@ export default function TuitionEditor() {
   if (loading) {
     return (
       <section className="brand-card p-6">
-        <p className="text-sm font-semibold text-[#2e5f9e]">Loading Tuition page…</p>
+        <p className="text-sm font-semibold text-[#2e5f9e]">{t("websitePages.loading.tuition")}</p>
       </section>
     );
   }
@@ -400,8 +403,8 @@ export default function TuitionEditor() {
     <section className="space-y-6">
       <header className="brand-card flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <h3 className="brand-title text-2xl font-black">Tuition Page Management</h3>
-          <p className="brand-muted text-sm">Edit sections, images, and content.</p>
+          <h3 className="brand-title text-2xl font-black">{t("websitePages.management.tuition")}</h3>
+          <p className="brand-muted text-sm">{t("websitePages.managementSubtitle")}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button
@@ -410,7 +413,7 @@ export default function TuitionEditor() {
             disabled={loading || saving}
             className="btn-brand-secondary px-4 py-2 text-sm font-semibold disabled:opacity-60"
           >
-            Refresh
+            {t("action.refresh")}
           </button>
           <button
             type="button"
@@ -418,7 +421,7 @@ export default function TuitionEditor() {
             disabled={saving || !page}
             className="btn-brand-primary px-5 py-2.5 text-sm font-semibold disabled:opacity-60"
           >
-            {saving ? "Saving…" : "Save changes"}
+            {saving ? t("status.saving") : t("action.saveChanges")}
           </button>
         </div>
       </header>
@@ -431,16 +434,16 @@ export default function TuitionEditor() {
 
       {!page ? (
         <section className="brand-card p-6">
-          <p className="text-sm font-semibold text-[#083672]">Tuition page data is unavailable.</p>
-          <p className="brand-muted mt-1 text-sm">Press Refresh to try again.</p>
+          <p className="text-sm font-semibold text-[#083672]">{t("websitePages.unavailable.tuition")}</p>
+          <p className="brand-muted mt-1 text-sm">{t("websitePages.pressRefresh")}</p>
         </section>
       ) : (
         <>
           <section className="brand-card p-6">
-            <h4 className="brand-title text-xl font-black">Page Settings</h4>
+            <h4 className="brand-title text-xl font-black">{t("pageSettings.title")}</h4>
             <div className="mt-4 grid gap-4">
               <label className="grid gap-1.5">
-                <span className="brand-label">Page title</span>
+                <span className="brand-label">{t("dynamicPages.pageTitle")}</span>
                 <input
                   type="text"
                   value={page.title}
@@ -475,6 +478,7 @@ interface SectionEditorProps {
 }
 
 function SectionCard({ section, onUpdate }: SectionEditorProps) {
+  const { t } = useLanguage();
   const sectionConfig: Record<string, { label: string; description: string }> = {
     BannerSection: { label: "Hero Banner", description: "Intro banner with title, description, and background image." },
     IconCard: { label: "Tuition Overview", description: "Grid of tuition/fee highlights with icons and descriptions." },
@@ -485,16 +489,18 @@ function SectionCard({ section, onUpdate }: SectionEditorProps) {
     // CtaSection: { label: "Call to Action", description: "Bottom section with title, description, and buttons." },
   };
 
-  const config = sectionConfig[section.componentType] || { label: section.sectionKey, description: "Edit this section." };
+  const config = sectionConfig[section.componentType] || { label: section.sectionKey, description: t("websitePages.editSectionFallback") };
+  const configLabelKey = `websitePages.tuition.section.${section.componentType}.label`;
+  const configDescriptionKey = `websitePages.tuition.section.${section.componentType}.description`;
 
   return (
     <section className="brand-card p-6">
       <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h3 className="brand-title text-2xl font-black">{config.label}</h3>
-          <p className="brand-muted text-sm">{config.description}</p>
+          <h3 className="brand-title text-2xl font-black">{t(configLabelKey, undefined, config.label)}</h3>
+          <p className="brand-muted text-sm">{t(configDescriptionKey, undefined, config.description)}</p>
         </div>
-        <span className="brand-chip">SECTION {section.position + 1}</span>
+        <span className="brand-chip">{t("websitePages.sectionChip", { number: section.position + 1 })}</span>
       </div>
 
       {section.componentType === "BannerSection" && <BannerSectionForm content={section.content} onUpdate={onUpdate} />}

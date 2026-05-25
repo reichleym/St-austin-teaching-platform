@@ -25,7 +25,7 @@ function setLocalized(content: JsonObject, key: string, lang: Language, val: str
   const prev = next[key];
 
   if (typeof prev === "string") {
-    const obj: Record<Language, string> = { en: "", fr: "" } as Record<Language, string>;
+    const obj: Record<Language, string> = { en: "", fr: "", es: "" } as Record<Language, string>;
     obj[lang] = val;
     next[key] = obj;
     return next;
@@ -33,28 +33,38 @@ function setLocalized(content: JsonObject, key: string, lang: Language, val: str
 
   if (isJsonObject(prev)) {
     const p = prev as Record<string, unknown>;
-    const updated: Record<Language, string> = { en: "", fr: "" } as Record<Language, string>;
+    const updated: Record<Language, string> = { en: "", fr: "", es: "" } as Record<Language, string>;
     if (typeof p.en === "string") updated.en = p.en as string;
     if (typeof p.fr === "string") updated.fr = p.fr as string;
+    if (typeof p.es === "string") updated.es = p.es as string;
     updated[lang] = val;
     next[key] = updated;
     return next;
   }
 
   // No previous value: create a new localized object
-  const obj: Record<Language, string> = { en: "", fr: "" } as Record<Language, string>;
+  const obj: Record<Language, string> = { en: "", fr: "", es: "" } as Record<Language, string>;
   obj[lang] = val;
   next[key] = obj;
   return next;
 }
 
-const languageLabelFallback = (language: Language) => (language === "fr" ? "French" : "English");
+const languageLabelFallback = (language: Language) =>
+  language === "fr" ? "French" : language === "es" ? "Spanish" : "English";
 
 function LanguageLegend({ language, isPrimary }: { language: Language; isPrimary: boolean }) {
+  const { t } = useLanguage();
+  const languageLabel = language === "fr" ? t("french") : language === "es" ? t("spanish") : t("english");
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <span className="text-sm font-semibold text-[#0b3e81]">{languageLabelFallback(language)} version</span>
-      {isPrimary ? <span className="rounded-full border border-[#b8d3f6] bg-white px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#1f518f]">Primary</span> : null}
+      <span className="text-sm font-semibold text-[#0b3e81]">
+        {t("announcement.languageVersion", { language: languageLabel })}
+      </span>
+      {isPrimary ? (
+        <span className="rounded-full border border-[#b8d3f6] bg-white px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#1f518f]">
+          {t("announcement.primaryLanguage")}
+        </span>
+      ) : null}
     </div>
   );
 }
@@ -66,6 +76,7 @@ function AdminImagePicker({ label, value, onChange, onUpload, compact = false }:
   onUpload?: (result: { publicUrl: string; storageKey: string }) => void;
   compact?: boolean;
 }) {
+  const { t } = useLanguage();
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [error, setError] = useState("");
@@ -85,19 +96,45 @@ function AdminImagePicker({ label, value, onChange, onUpload, compact = false }:
               onChange(result.publicUrl);
               onUpload?.(result);
             } catch (err) {
-              setError(err instanceof Error ? err.message : "Failed to upload image.");
+              setError(err instanceof Error ? err.message : (t("error.uploadImage") || "Failed to upload image."));
             } finally {
               setIsUploading(false);
             }
           }} disabled={isUploading} />
           <button type="button" onClick={() => inputRef.current?.click()} className="btn-brand-secondary px-3 py-1.5 text-sm font-semibold disabled:opacity-60" disabled={isUploading}>
-            {isUploading ? "Uploading…" : "Pick image"}
+            {isUploading ? t("status.uploading") : t("action.pickImage")}
           </button>
-          {value ? <button type="button" onClick={() => onChange("")} className="rounded-md border border-slate-200 bg-white px-3 py-1.5 text-sm font-semibold text-slate-700" disabled={isUploading}>Clear</button> : null}
+          {value ? (
+            <button
+              type="button"
+              onClick={() => onChange("")}
+              className="rounded-md border border-slate-200 bg-white px-3 py-1.5 text-sm font-semibold text-slate-700"
+              disabled={isUploading}
+            >
+              {t("action.clear")}
+            </button>
+          ) : null}
         </div>
       </div>
-      <input type="text" value={value} onChange={(e) => onChange(e.currentTarget.value)} className={compact ? "brand-input text-sm" : "brand-input"} placeholder="Paste image URL or pick" disabled={isUploading} />
-      {value ? <div className="flex items-center gap-3"><img src={value} alt="" className={compact ? "h-12 w-12 rounded object-cover" : "h-20 w-20 rounded object-cover"} />{compact ? null : <div className="min-w-0"><p className="text-sm font-semibold text-gray-700">Current</p><p className="text-xs text-gray-500 break-all">{value}</p></div>}</div> : null}
+      <input
+        type="text"
+        value={value}
+        onChange={(e) => onChange(e.currentTarget.value)}
+        className={compact ? "brand-input text-sm" : "brand-input"}
+        placeholder={t("dynamicPages.imageUrlPlaceholder")}
+        disabled={isUploading}
+      />
+      {value ? (
+        <div className="flex items-center gap-3">
+          <img src={value} alt="" className={compact ? "h-12 w-12 rounded object-cover" : "h-20 w-20 rounded object-cover"} />
+          {compact ? null : (
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-gray-700">{t("dynamicPages.current")}</p>
+              <p className="text-xs text-gray-500 break-all">{value}</p>
+            </div>
+          )}
+        </div>
+      ) : null}
       {error ? <p className="text-sm font-semibold text-red-700">{error}</p> : null}
     </div>
   );
@@ -168,7 +205,7 @@ function createDraftHomePage(): DynamicPage {
         sectionKey: "learnSomething",
         componentType: "LearnSomething",
         position: 5,
-        content: { cards: [{ title: { en: "", fr: "" }, desc: { en: "", fr: "" } }] },
+        content: { cards: [{ title: { en: "", fr: "", es: "" }, desc: { en: "", fr: "", es: "" } }] },
       },
       {
         sectionKey: "testimonial",
@@ -180,7 +217,7 @@ function createDraftHomePage(): DynamicPage {
         sectionKey: "learningExp",
         componentType: "LearningExp",
         position: 7,
-        content: { image: "", cards: [{ title: { en: "", fr: "" }, desc: { en: "", fr: "" }, icon: "" }] },
+        content: { image: "", cards: [{ title: { en: "", fr: "", es: "" }, desc: { en: "", fr: "", es: "" }, icon: "" }] },
       },
       {
         sectionKey: "newsAnnouncements",
@@ -209,8 +246,8 @@ function createDraftHomePage(): DynamicPage {
         componentType: "Footer",
         position: 9,
         content: {
-          description: { en: "", fr: "" },
-          address: { en: "", fr: "" },
+          description: { en: "", fr: "", es: "" },
+          address: { en: "", fr: "", es: "" },
           socials: [
             { label: "", url: "", icon: "" }
           ]
@@ -373,10 +410,10 @@ export default function HomePageEditor() {
       ) : (
         <>
           <section className="brand-card p-6">
-            <h4 className="brand-title text-xl font-black">Page Settings</h4>
+            <h4 className="brand-title text-xl font-black">{t("pageSettings.title")}</h4>
             <div className="mt-4 grid gap-4">
               <label className="grid gap-1.5">
-                <span className="brand-label">Page title</span>
+                <span className="brand-label">{t("dynamicPages.pageTitle")}</span>
                 <input type="text" value={page.title} onChange={(e) => setPage({ ...page, title: e.target.value })} className="brand-input" />
               </label>
             </div>
@@ -444,8 +481,10 @@ function HeroForm({ content, onUpdate }: { content: unknown; onUpdate: (content:
   const c = isJsonObject(content) ? content : {};
   const titleEn = localizedString(c.title, "en");
   const titleFr = localizedString(c.title, "fr");
+  const titleEs = localizedString(c.title, "es");
   const descEn = localizedString(c.description, "en");
   const descFr = localizedString(c.description, "fr");
+  const descEs = localizedString(c.description, "es");
   const bgImg = typeof c.bgImg === "string" ? c.bgImg : "";
 
   return (
@@ -460,7 +499,7 @@ function HeroForm({ content, onUpdate }: { content: unknown; onUpdate: (content:
         </select>
       </div>
 
-      <div className="grid md:grid-cols-2 gap-4">
+      <div className="grid md:grid-cols-3 gap-4">
         <div className="brand-panel p-4">
           <LanguageLegend language="en" isPrimary={true} />
           <div className="mt-3 grid gap-3">
@@ -485,6 +524,20 @@ function HeroForm({ content, onUpdate }: { content: unknown; onUpdate: (content:
             <label className="grid gap-1.5">
               <span className="brand-label">Description</span>
               <textarea className="brand-input" rows={3} value={descFr} onChange={(e) => onUpdate(setLocalized(c, "description", "fr", e.target.value))} />
+            </label>
+          </div>
+        </div>
+
+        <div className="brand-panel p-4">
+          <LanguageLegend language="es" isPrimary={false} />
+          <div className="mt-3 grid gap-3">
+            <label className="grid gap-1.5">
+              <span className="brand-label">Title</span>
+              <input className="brand-input" value={titleEs} onChange={(e) => onUpdate(setLocalized(c, "title", "es", e.target.value))} />
+            </label>
+            <label className="grid gap-1.5">
+              <span className="brand-label">Description</span>
+              <textarea className="brand-input" rows={3} value={descEs} onChange={(e) => onUpdate(setLocalized(c, "description", "es", e.target.value))} />
             </label>
           </div>
         </div>
@@ -521,12 +574,14 @@ function CtaForm({ content, onUpdate }: { content: unknown; onUpdate: (content: 
   const c = isJsonObject(content) ? content : {};
   const titleEn = localizedString(c.title, "en");
   const titleFr = localizedString(c.title, "fr");
+  const titleEs = localizedString(c.title, "es");
   const descEn = localizedString(c.description, "en");
   const descFr = localizedString(c.description, "fr");
+  const descEs = localizedString(c.description, "es");
 
   return (
     <div>
-      <div className="grid md:grid-cols-2 gap-4">
+      <div className="grid md:grid-cols-3 gap-4">
         <div className="brand-panel p-4">
           <LanguageLegend language="en" isPrimary={true} />
           <div className="mt-3 grid gap-3">
@@ -554,6 +609,20 @@ function CtaForm({ content, onUpdate }: { content: unknown; onUpdate: (content: 
             </label>
           </div>
         </div>
+
+        <div className="brand-panel p-4">
+          <LanguageLegend language="es" isPrimary={false} />
+          <div className="mt-3 grid gap-3">
+            <label className="grid gap-1.5">
+              <span className="brand-label">Title</span>
+              <input className="brand-input" value={titleEs} onChange={(e) => onUpdate(setLocalized(c, "title", "es", e.target.value))} />
+            </label>
+            <label className="grid gap-1.5">
+              <span className="brand-label">Description</span>
+              <textarea className="brand-input" rows={3} value={descEs} onChange={(e) => onUpdate(setLocalized(c, "description", "es", e.target.value))} />
+            </label>
+          </div>
+        </div>
       </div>
 
       {/* <div className="mt-3">
@@ -568,17 +637,20 @@ function WhyAustinForm({ content, onUpdate }: { content: unknown; onUpdate: (con
   const c = isJsonObject(content) ? content : {};
   const titleEn = localizedString(c.title, "en");
   const titleFr = localizedString(c.title, "fr");
+  const titleEs = localizedString(c.title, "es");
   const whyAustinDescEn = localizedString(c.whyAustinDesc, "en");
   const whyAustinDescFr = localizedString(c.whyAustinDesc, "fr");
+  const whyAustinDescEs = localizedString(c.whyAustinDesc, "es");
 
   const cards = Array.isArray(c.cards) ? (c.cards as Array<Record<string, unknown>>) : [];
   const updateCard = (idx: number, next: Record<string, unknown>) => onUpdate({ ...c, cards: cards.map((it, i) => (i === idx ? next : it)) });
-  const addCard = () => onUpdate({ ...c, cards: [...cards, { icon: "", title: { en: "", fr: "" }, desc: { en: "", fr: "" } }] });
+  const addCard = () =>
+    onUpdate({ ...c, cards: [...cards, { icon: "", title: { en: "", fr: "", es: "" }, desc: { en: "", fr: "", es: "" } }] });
   const removeCard = (idx: number) => onUpdate({ ...c, cards: cards.filter((_, i) => i !== idx) });
 
   return (
     <div className="space-y-3">
-      <div className="grid md:grid-cols-2 gap-4">
+      <div className="grid md:grid-cols-3 gap-4">
         <div className="brand-panel p-3">
           <LanguageLegend language="en" isPrimary={true} />
           <div className="mt-3 grid gap-2">
@@ -606,12 +678,26 @@ function WhyAustinForm({ content, onUpdate }: { content: unknown; onUpdate: (con
             </label>
           </div>
         </div>
+
+        <div className="brand-panel p-3">
+          <LanguageLegend language="es" isPrimary={false} />
+          <div className="mt-3 grid gap-2">
+            <label className="grid gap-1.5">
+              <span className="brand-label">Title</span>
+              <input className="brand-input" value={titleEs} onChange={(e) => onUpdate(setLocalized(c, "title", "es", e.target.value))} />
+            </label>
+            <label className="grid gap-1.5">
+              <span className="brand-label">Description</span>
+              <textarea className="brand-input" rows={3} value={whyAustinDescEs} onChange={(e) => onUpdate(setLocalized(c, "whyAustinDesc", "es", e.target.value))} />
+            </label>
+          </div>
+        </div>
       </div>
 
       <div className="space-y-3">
         {cards.map((card, idx) => (
           <div key={idx} className="grid gap-2">
-            <div className="grid md:grid-cols-2 gap-4">
+            <div className="grid md:grid-cols-3 gap-4">
               <div className="brand-panel p-3">
                 <LanguageLegend language="en" isPrimary={true} />
                 <div className="mt-3 grid gap-2">
@@ -624,6 +710,13 @@ function WhyAustinForm({ content, onUpdate }: { content: unknown; onUpdate: (con
                 <div className="mt-3 grid gap-2">
                   <input className="brand-input" placeholder="Card title" value={localizedString(card.title, "fr")} onChange={(e) => updateCard(idx, setLocalized(card, "title", "fr", e.target.value))} />
                   <input className="brand-input" placeholder="Card description" value={localizedString(card.desc, "fr")} onChange={(e) => updateCard(idx, setLocalized(card, "desc", "fr", e.target.value))} />
+                </div>
+              </div>
+              <div className="brand-panel p-3">
+                <LanguageLegend language="es" isPrimary={false} />
+                <div className="mt-3 grid gap-2">
+                  <input className="brand-input" placeholder="Card title" value={localizedString(card.title, "es")} onChange={(e) => updateCard(idx, setLocalized(card, "title", "es", e.target.value))} />
+                  <input className="brand-input" placeholder="Card description" value={localizedString(card.desc, "es")} onChange={(e) => updateCard(idx, setLocalized(card, "desc", "es", e.target.value))} />
                 </div>
               </div>
             </div>
@@ -656,14 +749,14 @@ function LearnSomethingForm({ content, onUpdate }: { content: unknown; onUpdate:
   const cards = Array.isArray(c.cards) ? (c.cards as Array<Record<string, unknown>>) : [];
 
   const updateCard = (idx: number, next: Record<string, unknown>) => onUpdate({ ...c, cards: cards.map((it, i) => (i === idx ? next : it)) });
-  const addCard = () => onUpdate({ ...c, cards: [...cards, { title: { en: "", fr: "" }, desc: { en: "", fr: "" } }] });
+  const addCard = () => onUpdate({ ...c, cards: [...cards, { title: { en: "", fr: "", es: "" }, desc: { en: "", fr: "", es: "" } }] });
   const removeCard = (idx: number) => onUpdate({ ...c, cards: cards.filter((_, i) => i !== idx) });
 
   return (
     <div className="space-y-3">
       {cards.map((card, idx) => (
         <div key={idx} className="grid gap-3 rounded-md border border-slate-100 p-3">
-          <div className="grid md:grid-cols-2 gap-4">
+          <div className="grid md:grid-cols-3 gap-4">
             <div className="brand-panel p-3">
               <LanguageLegend language="en" isPrimary={true} />
               <div className="mt-3 grid gap-2">
@@ -677,6 +770,14 @@ function LearnSomethingForm({ content, onUpdate }: { content: unknown; onUpdate:
               <div className="mt-3 grid gap-2">
                 <input className="brand-input" placeholder="Card title" value={localizedString(card.title, "fr")} onChange={(e) => updateCard(idx, setLocalized(card, "title", "fr", e.target.value))} />
                 <input className="brand-input" placeholder="Card description" value={localizedString(card.desc, "fr")} onChange={(e) => updateCard(idx, setLocalized(card, "desc", "fr", e.target.value))} />
+              </div>
+            </div>
+
+            <div className="brand-panel p-3">
+              <LanguageLegend language="es" isPrimary={false} />
+              <div className="mt-3 grid gap-2">
+                <input className="brand-input" placeholder="Card title" value={localizedString(card.title, "es")} onChange={(e) => updateCard(idx, setLocalized(card, "title", "es", e.target.value))} />
+                <input className="brand-input" placeholder="Card description" value={localizedString(card.desc, "es")} onChange={(e) => updateCard(idx, setLocalized(card, "desc", "es", e.target.value))} />
               </div>
             </div>
           </div>
@@ -706,14 +807,21 @@ function TestimonialForm({ content, onUpdate }: { content: unknown; onUpdate: (c
     nextList[idx] = next;
     onUpdate({ ...c, testimonials: nextList });
   };
-  const addItem = () => onUpdate({ ...c, testimonials: [...list, { quote: { en: "", fr: "" }, author: { en: "", fr: "" }, authorRole: { en: "", fr: "" }, image: "" }] });
+  const addItem = () =>
+    onUpdate({
+      ...c,
+      testimonials: [
+        ...list,
+        { quote: { en: "", fr: "", es: "" }, author: { en: "", fr: "", es: "" }, authorRole: { en: "", fr: "", es: "" }, image: "" },
+      ],
+    });
   const removeItem = (idx: number) => onUpdate({ ...c, testimonials: list.filter((_, i) => i !== idx) });
 
   return (
     <div className="space-y-3">
       {list.map((item, idx) => (
         <div key={idx} className="grid gap-3 rounded-md border border-slate-100 p-3">
-          <div className="grid md:grid-cols-2 gap-4">
+          <div className="grid md:grid-cols-3 gap-4">
             <div className="brand-panel p-3">
               <LanguageLegend language="en" isPrimary={true} />
               <div className="mt-3 grid gap-2">
@@ -749,6 +857,24 @@ function TestimonialForm({ content, onUpdate }: { content: unknown; onUpdate: (c
                 </label>
               </div>
             </div>
+
+            <div className="brand-panel p-3">
+              <LanguageLegend language="es" isPrimary={false} />
+              <div className="mt-3 grid gap-2">
+                <label className="grid gap-1.5">
+                  <span className="brand-label">Quote</span>
+                  <textarea className="brand-input" rows={2} value={localizedString(item.quote, "es")} onChange={(e) => updateItem(idx, setLocalized(item, "quote", "es", e.target.value))} />
+                </label>
+                <label className="grid gap-1.5">
+                  <span className="brand-label">Author</span>
+                  <input className="brand-input" value={localizedString(item.author, "es")} onChange={(e) => updateItem(idx, setLocalized(item, "author", "es", e.target.value))} />
+                </label>
+                <label className="grid gap-1.5">
+                  <span className="brand-label">Author role</span>
+                  <input className="brand-input" value={localizedString(item.authorRole, "es")} onChange={(e) => updateItem(idx, setLocalized(item, "authorRole", "es", e.target.value))} />
+                </label>
+              </div>
+            </div>
           </div>
 
           <div className="grid md:grid-cols-2 gap-3 items-end">
@@ -778,7 +904,11 @@ function LearningExpForm({ content, onUpdate }: { content: unknown; onUpdate: (c
   const cards = Array.isArray(c.cards) ? (c.cards as Array<Record<string, unknown>>) : [];
 
   const updateCard = (idx: number, next: Record<string, unknown>) => onUpdate({ ...c, cards: cards.map((it, i) => (i === idx ? next : it)) });
-  const addCard = () => onUpdate({ ...c, cards: [...cards, { title: { en: "", fr: "" }, desc: { en: "", fr: "" }, icon: "" }] });
+  const addCard = () =>
+    onUpdate({
+      ...c,
+      cards: [...cards, { title: { en: "", fr: "", es: "" }, desc: { en: "", fr: "", es: "" }, icon: "" }],
+    });
   const removeCard = (idx: number) => onUpdate({ ...c, cards: cards.filter((_, i) => i !== idx) });
 
   return (
@@ -843,7 +973,14 @@ function NewsAnnouncementsForm({ content, onUpdate }: { content: unknown; onUpda
     nextItems[idx] = next;
     onUpdate({ ...c, items: nextItems });
   };
-  const addItem = () => onUpdate({ ...c, items: [...items, { title: { en: "", fr: "" }, excerpt: { en: "", fr: "" }, image: "", date: "", tag: "" }] });
+  const addItem = () =>
+    onUpdate({
+      ...c,
+      items: [
+        ...items,
+        { title: { en: "", fr: "", es: "" }, excerpt: { en: "", fr: "", es: "" }, image: "", date: "", tag: "" },
+      ],
+    });
   const removeItem = (idx: number) => onUpdate({ ...c, items: items.filter((_, i) => i !== idx) });
 
   return (

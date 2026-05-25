@@ -104,6 +104,7 @@ export function createEmptyAnnouncementLocalizationDrafts(): Record<Language, An
   return {
     en: { title: "", content: "" },
     fr: { title: "", content: "" },
+    es: { title: "", content: "" },
   };
 }
 

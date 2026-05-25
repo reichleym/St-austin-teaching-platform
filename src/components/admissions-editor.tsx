@@ -12,6 +12,7 @@ function isJsonObject(value: unknown): value is JsonObject { return !!value && t
 function asString(value: unknown) { return typeof value === "string" ? value : ""; }
 
 function AdminImagePicker({ label, value, onChange, onUpload, compact = false }: { label: string; value: string; onChange: (next: string) => void; onUpload?: (result: { publicUrl: string; storageKey: string }) => void; compact?: boolean }) {
+  const { t } = useLanguage();
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [error, setError] = useState("");
@@ -20,13 +21,13 @@ function AdminImagePicker({ label, value, onChange, onUpload, compact = false }:
       <div className={compact ? "flex items-center justify-between gap-3" : "flex flex-wrap items-center justify-between gap-3"}>
         <span className="brand-label">{label}</span>
         <div className="flex items-center gap-2">
-          <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={(e) => { const file = e.currentTarget.files?.[0]; e.currentTarget.value = ""; if (!file) return; setError(""); setIsUploading(true); void uploadAdminImage(file).then((result) => { onChange(result.publicUrl); onUpload?.(result); }).catch((err: unknown) => { const message = err instanceof Error ? err.message : "Failed to upload image."; setError(message); }).finally(() => setIsUploading(false)); }} disabled={isUploading} />
-          <button type="button" onClick={() => inputRef.current?.click()} className="btn-brand-secondary px-3 py-1.5 text-sm font-semibold disabled:opacity-60" disabled={isUploading}>{isUploading ? "Uploading…" : "Pick image"}</button>
-          {value ? <button type="button" onClick={() => onChange("")} className="rounded-md border border-slate-200 bg-white px-3 py-1.5 text-sm font-semibold text-slate-700" disabled={isUploading}>Clear</button> : null}
+          <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={(e) => { const file = e.currentTarget.files?.[0]; e.currentTarget.value = ""; if (!file) return; setError(""); setIsUploading(true); void uploadAdminImage(file).then((result) => { onChange(result.publicUrl); onUpload?.(result); }).catch((err: unknown) => { const message = err instanceof Error ? err.message : t("error.uploadImage") || "Failed to upload image."; setError(message); }).finally(() => setIsUploading(false)); }} disabled={isUploading} />
+          <button type="button" onClick={() => inputRef.current?.click()} className="btn-brand-secondary px-3 py-1.5 text-sm font-semibold disabled:opacity-60" disabled={isUploading}>{isUploading ? t("status.uploading") : t("action.pickImage")}</button>
+          {value ? <button type="button" onClick={() => onChange("")} className="rounded-md border border-slate-200 bg-white px-3 py-1.5 text-sm font-semibold text-slate-700" disabled={isUploading}>{t("action.clear")}</button> : null}
         </div>
       </div>
-      <input type="text" value={value} onChange={(e) => onChange(e.currentTarget.value)} className={compact ? "brand-input text-sm" : "brand-input"} placeholder="Paste an image URL or use Pick image" disabled={isUploading} />
-      {value ? (<div className="flex items-center gap-3"><img src={value} alt="" className={compact ? "h-12 w-12 rounded object-cover" : "h-20 w-20 rounded object-cover"} /><div className="min-w-0"><p className="text-sm font-semibold text-gray-700">Current image</p><p className="text-xs text-gray-500 break-all">{value}</p></div></div>) : null}
+      <input type="text" value={value} onChange={(e) => onChange(e.currentTarget.value)} className={compact ? "brand-input text-sm" : "brand-input"} placeholder={t("dynamicPages.imageUrlPlaceholder") || "Paste an image URL or use Pick image"} disabled={isUploading} />
+      {value ? (<div className="flex items-center gap-3"><img src={value} alt="" className={compact ? "h-12 w-12 rounded object-cover" : "h-20 w-20 rounded object-cover"} /><div className="min-w-0"><p className="text-sm font-semibold text-gray-700">{t("dynamicPages.current") || "Current image"}</p><p className="text-xs text-gray-500 break-all">{value}</p></div></div>) : null}
       {error ? <p className="text-sm font-semibold text-red-700">{error}</p> : null}
     </div>
   );
@@ -176,7 +177,8 @@ function createDraftAdmissionsPage(): DynamicPage {
   };
 }
 
-const languageLabelFallback = (language: Language) => (language === "fr" ? "French" : "English");
+const languageLabelFallback = (language: Language) =>
+  language === "fr" ? "French" : language === "es" ? "Spanish" : "English";
 
 function LanguageLegend({ language, isPrimary }: { language: Language; isPrimary: boolean }) {
   const { t } = useLanguage();
@@ -195,6 +197,7 @@ function LanguageLegend({ language, isPrimary }: { language: Language; isPrimary
 }
 
 export default function AdmissionsEditor() {
+  const { t } = useLanguage();
   const [page, setPage] = useState<DynamicPage | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -223,20 +226,21 @@ export default function AdmissionsEditor() {
 
   function apiErrorMessage(parsed: Record<string, unknown>, fallback: string) { const message = typeof parsed.error === "string" ? parsed.error : fallback; const database = parsed.database && typeof parsed.database === "object" ? (parsed.database as Record<string, unknown>) : null; const host = database && typeof database.host === "string" ? database.host : ""; const dbName = database && typeof database.database === "string" ? database.database : ""; const nodeEnv = typeof parsed.nodeEnv === "string" ? parsed.nodeEnv : ""; if (!host && !dbName && !nodeEnv) return message; const dbLabel = host || dbName ? `${host || "?"}${dbName ? `/${dbName}` : ""}` : ""; const envLabel = nodeEnv ? `env:${nodeEnv}` : ""; const suffix = [dbLabel && `db:${dbLabel}`, envLabel].filter(Boolean).join(", "); return suffix ? `${message} (${suffix})` : message; }
 
-  if (loading) return (<section className="brand-card p-6"><p className="text-sm font-semibold text-[#2e5f9e]">Loading Admissions page…</p></section>);
+  if (loading) return (<section className="brand-card p-6"><p className="text-sm font-semibold text-[#2e5f9e]">{t("websitePages.loading.admissions")}</p></section>);
 
   return (
     <section className="space-y-6">
-      <header className="brand-card flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between"><div className="min-w-0"><h3 className="brand-title text-2xl font-black">Admissions Page Management</h3><p className="brand-muted text-sm">Edit sections, images, and content.</p></div><div className="flex flex-wrap items-center gap-2"><button type="button" onClick={fetchPage} disabled={loading || saving} className="btn-brand-secondary px-4 py-2 text-sm font-semibold disabled:opacity-60">Refresh</button><button type="button" onClick={handleSave} disabled={saving || !page} className="btn-brand-primary px-5 py-2.5 text-sm font-semibold disabled:opacity-60">{saving ? "Saving…" : "Save changes"}</button></div></header>
+      <header className="brand-card flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between"><div className="min-w-0"><h3 className="brand-title text-2xl font-black">{t("websitePages.management.admissions")}</h3><p className="brand-muted text-sm">{t("websitePages.managementSubtitle")}</p></div><div className="flex flex-wrap items-center gap-2"><button type="button" onClick={fetchPage} disabled={loading || saving} className="btn-brand-secondary px-4 py-2 text-sm font-semibold disabled:opacity-60">{t("action.refresh")}</button><button type="button" onClick={handleSave} disabled={saving || !page} className="btn-brand-primary px-5 py-2.5 text-sm font-semibold disabled:opacity-60">{saving ? t("status.saving") : t("action.saveChanges")}</button></div></header>
 
       {error ? (<section className="brand-card border border-red-100 bg-red-50 p-4"><p className="text-sm font-semibold text-red-800">{error}</p></section>) : null}
 
-      {!page ? (<section className="brand-card p-6"><p className="text-sm font-semibold text-[#083672]">Page data is unavailable.</p><p className="brand-muted mt-1 text-sm">Press Refresh to try again.</p></section>) : (<section className="space-y-6">{page.sections.slice().sort((a, b) => a.position - b.position).map((section,index) => (<SectionCard key={section.id || section.sectionKey} section={section} index={index} onUpdate={(content) => setPage((prev) => { if (!prev) return prev; const nextSections = prev.sections.map((s) => (s.id && s.id === section.id) || (!s.id && s.sectionKey === section.sectionKey) ? { ...s, content } : s); return { ...prev, sections: nextSections }; })} />))}</section>)}
+      {!page ? (<section className="brand-card p-6"><p className="text-sm font-semibold text-[#083672]">{t("websitePages.unavailable.admissions")}</p><p className="brand-muted mt-1 text-sm">{t("websitePages.pressRefresh")}</p></section>) : (<section className="space-y-6">{page.sections.slice().sort((a, b) => a.position - b.position).map((section,index) => (<SectionCard key={section.id || section.sectionKey} section={section} index={index} onUpdate={(content) => setPage((prev) => { if (!prev) return prev; const nextSections = prev.sections.map((s) => (s.id && s.id === section.id) || (!s.id && s.sectionKey === section.sectionKey) ? { ...s, content } : s); return { ...prev, sections: nextSections }; })} />))}</section>)}
     </section>
   );
 }
 
 function SectionCard({ section,index, onUpdate }: { section: PageSection; index: number; onUpdate: (content: JsonObject) => void }) {
+  const { t } = useLanguage();
   const sectionConfig: Record<string, { label: string; description: string }> = {
     BannerSection: { label: "Hero Banner", description: "Intro banner with title, description, and background image." },
     IconCard: { label: "Admission Requirements", description: "List of admission requirements and steps." },
@@ -247,16 +251,18 @@ function SectionCard({ section,index, onUpdate }: { section: PageSection; index:
     CtaSection: { label: "Call to Action", description: "Bottom section with title, description, and buttons." },
   };
 
-  const config = sectionConfig[section.componentType] || { label: section.sectionKey, description: "Edit this section." };
+  const config = sectionConfig[section.componentType] || { label: section.sectionKey, description: t("websitePages.editSectionFallback") };
+  const configLabelKey = `websitePages.admissions.section.${section.componentType}.label`;
+  const configDescriptionKey = `websitePages.admissions.section.${section.componentType}.description`;
 
   return (
     <section className="brand-card p-6">
       <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h3 className="brand-title text-2xl font-black">{config.label}</h3>
-          <p className="brand-muted text-sm">{config.description}</p>
+          <h3 className="brand-title text-2xl font-black">{t(configLabelKey, undefined, config.label)}</h3>
+          <p className="brand-muted text-sm">{t(configDescriptionKey, undefined, config.description)}</p>
         </div>
-        <span className="brand-chip">SECTION {index + 1}</span>
+        <span className="brand-chip">{t("websitePages.sectionChip", { number: index + 1 })}</span>
         {/* <span className="brand-chip">SECTION {section.position + 1}</span> */}
       </div>
 

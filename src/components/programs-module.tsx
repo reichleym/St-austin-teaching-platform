@@ -21,6 +21,7 @@ type CourseOption = {
   code: string;
   title: string;
   titleFr: string | null;
+  titleEs: string | null;
 };
 
 type ProgramDetails = {
@@ -38,12 +39,16 @@ type ProgramItem = {
   description: string | null;
   programType: string | null;
   programTypeFr: string | null;
+  programTypeEs: string | null;
   programDuration: string | null;
   programDurationFr: string | null;
+  programDurationEs: string | null;
   degreeLevel: string | null;
   degreeLevelFr: string | null;
+  degreeLevelEs: string | null;
   fieldOfStudy: string | null;
   fieldOfStudyFr: string | null;
+  fieldOfStudyEs: string | null;
   sourceLanguage: string;
   translations: unknown;
   programDetails: ProgramDetails | null;
@@ -100,6 +105,17 @@ const coerceProgramTypeValueFromFr = (value: string): ProgramTypeValue | "" => {
   return "";
 };
 
+const getProgramTypeEsLabel = (value: ProgramTypeValue) =>
+  value === "ONLINE" ? translate("es", "programType.online") : translate("es", "programType.onCampus");
+
+const coerceProgramTypeValueFromEs = (value: string): ProgramTypeValue | "" => {
+  const normalized = value.trim();
+  if (!normalized) return "";
+  if (normalized === translate("es", "programType.online")) return "ONLINE";
+  if (normalized === translate("es", "programType.onCampus")) return "ON_CAMPUS";
+  return "";
+};
+
 const getDegreeLevelFrOptions = (current: string) => {
   const options = [...DEGREE_LEVEL_OPTIONS_FR] as string[];
   const normalized = current.trim();
@@ -131,12 +147,16 @@ export function ProgramsModule({ role }: Props) {
   const [createTuitionAndFees, setCreateTuitionAndFees] = useState("");
   const [createProgramType, setCreateProgramType] = useState<ProgramTypeValue | "">("");
   const [createProgramTypeFr, setCreateProgramTypeFr] = useState("");
+  const [createProgramTypeEs, setCreateProgramTypeEs] = useState("");
   const [createProgramDuration, setCreateProgramDuration] = useState("");
   const [createProgramDurationFr, setCreateProgramDurationFr] = useState("");
+  const [createProgramDurationEs, setCreateProgramDurationEs] = useState("");
   const [createDegreeLevel, setCreateDegreeLevel] = useState<DegreeLevelValue | "">("");
   const [createFieldOfStudy, setCreateFieldOfStudy] = useState("");
   const [createDegreeLevelFr, setCreateDegreeLevelFr] = useState("");
   const [createFieldOfStudyFr, setCreateFieldOfStudyFr] = useState("");
+  const [createDegreeLevelEs, setCreateDegreeLevelEs] = useState("");
+  const [createFieldOfStudyEs, setCreateFieldOfStudyEs] = useState("");
   const [createCurriculum, setCreateCurriculum] = useState("");
   const [createAdmissionRequirements, setCreateAdmissionRequirements] = useState("");
   const [createCareerOpportunities, setCreateCareerOpportunities] = useState("");
@@ -153,12 +173,16 @@ export function ProgramsModule({ role }: Props) {
   const [editTuitionAndFees, setEditTuitionAndFees] = useState("");
   const [editProgramType, setEditProgramType] = useState<ProgramTypeValue | "">("");
   const [editProgramTypeFr, setEditProgramTypeFr] = useState("");
+  const [editProgramTypeEs, setEditProgramTypeEs] = useState("");
   const [editProgramDuration, setEditProgramDuration] = useState("");
   const [editProgramDurationFr, setEditProgramDurationFr] = useState("");
+  const [editProgramDurationEs, setEditProgramDurationEs] = useState("");
   const [editDegreeLevel, setEditDegreeLevel] = useState<DegreeLevelValue | "">("");
   const [editFieldOfStudy, setEditFieldOfStudy] = useState("");
   const [editDegreeLevelFr, setEditDegreeLevelFr] = useState("");
   const [editFieldOfStudyFr, setEditFieldOfStudyFr] = useState("");
+  const [editDegreeLevelEs, setEditDegreeLevelEs] = useState("");
+  const [editFieldOfStudyEs, setEditFieldOfStudyEs] = useState("");
   const [editCurriculum, setEditCurriculum] = useState("");
   const [editAdmissionRequirements, setEditAdmissionRequirements] = useState("");
   const [editCareerOpportunities, setEditCareerOpportunities] = useState("");
@@ -175,7 +199,8 @@ export function ProgramsModule({ role }: Props) {
       const code = (course.code ?? "").toLowerCase();
       const title = course.title.toLowerCase();
       const titleFr = (course.titleFr ?? "").toLowerCase();
-      return code.includes(query) || title.includes(query) || titleFr.includes(query);
+      const titleEs = (course.titleEs ?? "").toLowerCase();
+      return code.includes(query) || title.includes(query) || titleFr.includes(query) || titleEs.includes(query);
     });
   }, [createCourseSearch, courses]);
 
@@ -186,7 +211,8 @@ export function ProgramsModule({ role }: Props) {
       const code = (course.code ?? "").toLowerCase();
       const title = course.title.toLowerCase();
       const titleFr = (course.titleFr ?? "").toLowerCase();
-      return code.includes(query) || title.includes(query) || titleFr.includes(query);
+      const titleEs = (course.titleEs ?? "").toLowerCase();
+      return code.includes(query) || title.includes(query) || titleFr.includes(query) || titleEs.includes(query);
     });
   }, [editCourseSearch, courses]);
 
@@ -241,12 +267,16 @@ export function ProgramsModule({ role }: Props) {
     setEditTuitionAndFees(selected.programDetails?.tuitionAndFees ?? "");
     setEditProgramType(coerceProgramTypeValue(selected.programType));
     setEditProgramTypeFr(selected.programTypeFr ?? "");
+    setEditProgramTypeEs(selected.programTypeEs ?? "");
     setEditProgramDuration(selected.programDuration ?? "");
     setEditProgramDurationFr(selected.programDurationFr ?? "");
+    setEditProgramDurationEs(selected.programDurationEs ?? "");
     setEditDegreeLevel(coerceDegreeLevelValue(selected.degreeLevel));
     setEditFieldOfStudy(selected.fieldOfStudy ?? "");
     setEditDegreeLevelFr(selected.degreeLevelFr ?? "");
     setEditFieldOfStudyFr(selected.fieldOfStudyFr ?? "");
+    setEditDegreeLevelEs(selected.degreeLevelEs ?? "");
+    setEditFieldOfStudyEs(selected.fieldOfStudyEs ?? "");
     setEditCurriculum(toMultilineValue(selected.programDetails?.curriculum));
     setEditAdmissionRequirements(toMultilineValue(selected.programDetails?.admissionRequirements));
     setEditCareerOpportunities(toMultilineValue(selected.programDetails?.careerOpportunities));
@@ -272,9 +302,14 @@ export function ProgramsModule({ role }: Props) {
     };
   }, [createLocalizations, createSourceLanguage]);
 
-  const languageLabel = (value: Language) => (value === "fr" ? t("french") : t("english"));
+  const languageLabel = (value: Language) =>
+    value === "fr" ? t("french") : value === "es" ? t("spanish") : t("english");
   const getCourseTitle = (course: CourseOption, targetLanguage: Language) =>
-    targetLanguage === "fr" && course.titleFr ? course.titleFr : course.title;
+    targetLanguage === "fr" && course.titleFr
+      ? course.titleFr
+      : targetLanguage === "es" && course.titleEs
+        ? course.titleEs
+        : course.title;
 
   const updateLocalization = (
     targetLanguage: Language,
@@ -463,12 +498,16 @@ export function ProgramsModule({ role }: Props) {
           translations: createLocalizations,
           programType: createProgramType || null,
           programTypeFr: createProgramTypeFr.trim() || null,
+          programTypeEs: createProgramTypeEs.trim() || null,
           programDuration: createProgramDuration.trim() || null,
           programDurationFr: createProgramDurationFr.trim() || null,
+          programDurationEs: createProgramDurationEs.trim() || null,
           degreeLevel: createDegreeLevel || null,
           degreeLevelFr: createDegreeLevelFr.trim() || null,
+          degreeLevelEs: createDegreeLevelEs.trim() || null,
           fieldOfStudy: createFieldOfStudy.trim() || null,
           fieldOfStudyFr: createFieldOfStudyFr.trim() || null,
+          fieldOfStudyEs: createFieldOfStudyEs.trim() || null,
           visibility: createVisibility,
           programDetails: {
             overview: primaryLocalization.overview?.trim() || null,
@@ -499,12 +538,16 @@ export function ProgramsModule({ role }: Props) {
               setCreateCourseSearch("");
               setCreateProgramType("");
               setCreateProgramTypeFr("");
+              setCreateProgramTypeEs("");
               setCreateProgramDuration("");
               setCreateProgramDurationFr("");
+              setCreateProgramDurationEs("");
               setCreateDegreeLevel("");
               setCreateFieldOfStudy("");
               setCreateDegreeLevelFr("");
+              setCreateDegreeLevelEs("");
       setCreateFieldOfStudyFr("");
+      setCreateFieldOfStudyEs("");
       await loadData();
     } catch {
       setError(t("error.createProgram"));
@@ -554,12 +597,16 @@ export function ProgramsModule({ role }: Props) {
           translations: editLocalizations,
           programType: editProgramType || null,
           programTypeFr: editProgramTypeFr.trim() || null,
+          programTypeEs: editProgramTypeEs.trim() || null,
           programDuration: editProgramDuration.trim() || null,
           programDurationFr: editProgramDurationFr.trim() || null,
+          programDurationEs: editProgramDurationEs.trim() || null,
           degreeLevel: editDegreeLevel || null,
           degreeLevelFr: editDegreeLevelFr.trim() || null,
+          degreeLevelEs: editDegreeLevelEs.trim() || null,
           fieldOfStudy: editFieldOfStudy.trim() || null,
           fieldOfStudyFr: editFieldOfStudyFr.trim() || null,
+          fieldOfStudyEs: editFieldOfStudyEs.trim() || null,
           visibility: editVisibility,
           programDetails: {
             overview: primaryLocalization.overview?.trim() || null,
@@ -623,7 +670,7 @@ export function ProgramsModule({ role }: Props) {
   };
 
   if (!canManage) {
-    return <p className="brand-muted">Admin access required.</p>;
+    return <p className="brand-muted">{t("error.adminAccessRequired") || "Admin access required."}</p>;
   }
 
   const visibilityLabel = (value: ProgramItem["visibility"]) =>
@@ -667,14 +714,14 @@ export function ProgramsModule({ role }: Props) {
               setShowCreate(true);
             }}
           >
-            Create Program
+            {t("action.createProgram") || "Create Program"}
           </button>
         </div>
 
         <ToastMessage type="error" message={error} />
         {isLoading ? (
           <div className="mt-3">
-            <LoadingIndicator label="Loading programs..." />
+            <LoadingIndicator label={t("loading.programs") || "Loading programs..."} />
           </div>
         ) : null}
 
@@ -683,13 +730,13 @@ export function ProgramsModule({ role }: Props) {
             <table className="min-w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-[#d2e4fb] text-[#285f9f]">
-                  <th className="px-3 py-2 font-semibold">Code</th>
-                  <th className="px-3 py-2 font-semibold">Title</th>
-                  <th className="px-3 py-2 font-semibold">Description</th>
+                  <th className="px-3 py-2 font-semibold">{t("table.code") || "Code"}</th>
+                  <th className="px-3 py-2 font-semibold">{t("table.title") || "Title"}</th>
+                  <th className="px-3 py-2 font-semibold">{t("table.description") || "Description"}</th>
                   <th className="px-3 py-2 font-semibold">{t("table.courseCount") || "Courses"}</th>
-                  <th className="px-3 py-2 font-semibold">Visibility</th>
-                  <th className="px-3 py-2 font-semibold">Created</th>
-                  <th className="px-3 py-2 font-semibold">Actions</th>
+                  <th className="px-3 py-2 font-semibold">{t("table.visibility") || "Visibility"}</th>
+                  <th className="px-3 py-2 font-semibold">{t("table.created") || "Created"}</th>
+                  <th className="px-3 py-2 font-semibold">{t("table.actions") || "Actions"}</th>
                 </tr>
               </thead>
               <tbody>
@@ -700,13 +747,19 @@ export function ProgramsModule({ role }: Props) {
                       <td className="px-3 py-2">
                         <p>{program.title}</p>
                         {program.programDetails?.tuitionAndFees ? (
-                          <p className="mt-1 text-xs text-[#3768ac]">Tuition & Fees: {program.programDetails.tuitionAndFees}</p>
+                          <p className="mt-1 text-xs text-[#3768ac]">
+                            {t("program.tuitionAndFeesLabel") || "Tuition & Fees"}: {program.programDetails.tuitionAndFees}
+                          </p>
                         ) : null}
                         {program.programDetails ? (
                           <p className="mt-1 text-xs text-[#3768ac]">
-                            Program: {program.programDetails.curriculum.length} curriculum,{" "}
-                            {program.programDetails.admissionRequirements.length} requirements,{" "}
-                            {program.programDetails.careerOpportunities.length} careers
+                            {t("program.countsLabel") || "Program"}:{" "}
+                            {t("program.countsValue", {
+                              curriculum: program.programDetails.curriculum.length,
+                              requirements: program.programDetails.admissionRequirements.length,
+                              careers: program.programDetails.careerOpportunities.length,
+                            }) ||
+                              `${program.programDetails.curriculum.length} curriculum, ${program.programDetails.admissionRequirements.length} requirements, ${program.programDetails.careerOpportunities.length} careers`}
                           </p>
                         ) : null}
                       </td>
@@ -717,7 +770,12 @@ export function ProgramsModule({ role }: Props) {
                           {program.courses.slice(0,3).map((c) => (
                             <div key={c.id} className="text-xs">{c.code} - {c.title}</div>
                           ))}
-                          {program.courseCount > 3 && <div className="text-xs text-gray-500">+{program.courseCount - 3} more</div>}
+                          {program.courseCount > 3 ? (
+                            <div className="text-xs text-gray-500">
+                              {t("common.moreCount", { count: program.courseCount - 3 }) ||
+                                `+${program.courseCount - 3} more`}
+                            </div>
+                          ) : null}
                         </div>
                       </td>
                       <td className="px-3 py-2">{visibilityLabel(program.visibility)}</td>
@@ -728,13 +786,13 @@ export function ProgramsModule({ role }: Props) {
                             href={`/dashboard/programs/${program.id}`}
                             className="rounded-md border border-[#9bbfed] px-2 py-1 text-xs font-semibold text-[#1f518f]"
                           >
-                            Manage Program
+                            {t("action.manageProgram") || "Manage Program"}
                           </Link>
                           <button
                             onClick={() => setConfirmDeleteProgram({ id: program.id, label: `${program.code} - ${program.title}` })}
                             className="rounded-md border border-red-300 px-2 py-1 text-xs font-semibold text-red-700"
                           >
-                            Delete
+                            {t("action.delete") || "Delete"}
                           </button>
                         </div>
                       </td>
@@ -769,12 +827,12 @@ export function ProgramsModule({ role }: Props) {
                 value={createVisibility} 
                 onChange={(e) => setCreateVisibility(e.target.value as "DRAFT" | "PUBLISHED")}
               >
-                <option value="DRAFT">Draft</option>
-                <option value="PUBLISHED">Published</option>
+                <option value="DRAFT">{t("visibility.draft")}</option>
+                <option value="PUBLISHED">{t("visibility.published")}</option>
               </select>
             </label>
             <label className="grid gap-1.5 md:max-w-sm">
-              <span className="brand-label">Tuition & Fees</span>
+              <span className="brand-label">{t("program.tuitionAndFeesLabel") || "Tuition & Fees"}</span>
               <input
                 className="brand-input"
                 value={createTuitionAndFees}
@@ -783,7 +841,7 @@ export function ProgramsModule({ role }: Props) {
                 placeholder="$12,500 / year"
               />
             </label>
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid gap-4 md:grid-cols-3">
               <label className="grid gap-1.5">
                 <span className="brand-label">{`${t("label.programType")} (${t("english")})`}</span>
                 <select
@@ -793,6 +851,7 @@ export function ProgramsModule({ role }: Props) {
                     const value = e.currentTarget.value as ProgramTypeValue | "";
                     setCreateProgramType(value);
                     setCreateProgramTypeFr(value ? getProgramTypeFrLabel(value) : "");
+                    setCreateProgramTypeEs(value ? getProgramTypeEsLabel(value) : "");
                   }}
                   required
                 >
@@ -819,8 +878,25 @@ export function ProgramsModule({ role }: Props) {
                   <option value={translate("fr", "programType.onCampus")}>{translate("fr", "programType.onCampus")}</option>
                 </select>
               </label>
+              <label className="grid gap-1.5">
+                <span className="brand-label">{`${t("label.programType")} (${t("spanish")})`}</span>
+                <select
+                  className="brand-input"
+                  value={createProgramTypeEs}
+                  onChange={(e) => {
+                    const value = e.currentTarget.value;
+                    setCreateProgramTypeEs(value);
+                    const derived = coerceProgramTypeValueFromEs(value);
+                    if (derived) setCreateProgramType(derived);
+                  }}
+                >
+                  <option value="">{translate("es", "placeholder.selectProgramType")}</option>
+                  <option value={translate("es", "programType.online")}>{translate("es", "programType.online")}</option>
+                  <option value={translate("es", "programType.onCampus")}>{translate("es", "programType.onCampus")}</option>
+                </select>
+              </label>
             </div>
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid gap-4 md:grid-cols-3">
               <label className="grid gap-1.5">
                 <span className="brand-label">{`${t("label.programDuration")} (${t("english")})`}</span>
                 <input
@@ -843,8 +919,18 @@ export function ProgramsModule({ role }: Props) {
                   required
                 />
               </label>
+              <label className="grid gap-1.5">
+                <span className="brand-label">{`${t("label.programDuration")} (${t("spanish")})`}</span>
+                <input
+                  className="brand-input"
+                  value={createProgramDurationEs}
+                  onChange={(e) => setCreateProgramDurationEs(e.currentTarget.value)}
+                  placeholder={translate("es", "placeholder.programDurationExample")}
+                  maxLength={60}
+                />
+              </label>
             </div>
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid gap-4 md:grid-cols-3">
               <label className="grid gap-1.5">
                 <span className="brand-label">{`${t("label.programDuration")} (${t("english")})`}</span>
                 <input
@@ -867,8 +953,18 @@ export function ProgramsModule({ role }: Props) {
                   required
                 />
               </label>
+              <label className="grid gap-1.5">
+                <span className="brand-label">{`${t("label.programDuration")} (${t("spanish")})`}</span>
+                <input
+                  className="brand-input"
+                  value={editProgramDurationEs}
+                  onChange={(e) => setEditProgramDurationEs(e.currentTarget.value)}
+                  placeholder={translate("es", "placeholder.programDurationExample")}
+                  maxLength={60}
+                />
+              </label>
             </div>
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid gap-4 md:grid-cols-3">
               <label className="grid gap-1.5">
                 <span className="brand-label">{`${t("label.degreeLevel")} (${t("english")})`}</span>
                 <select
@@ -898,6 +994,15 @@ export function ProgramsModule({ role }: Props) {
                 </select>
               </label>
               <label className="grid gap-1.5">
+                <span className="brand-label">{`${t("label.degreeLevel")} (${t("spanish")})`}</span>
+                <input
+                  className="brand-input"
+                  value={createDegreeLevelEs}
+                  onChange={(e) => setCreateDegreeLevelEs(e.currentTarget.value)}
+                  maxLength={120}
+                />
+              </label>
+              <label className="grid gap-1.5">
                 <span className="brand-label">{`${t("label.fieldOfStudy")} (${t("english")})`}</span>
                 <input
                   className="brand-input"
@@ -915,6 +1020,15 @@ export function ProgramsModule({ role }: Props) {
                   onChange={(e) => setCreateFieldOfStudyFr(e.currentTarget.value)}
                   maxLength={120}
                   required
+                />
+              </label>
+              <label className="grid gap-1.5">
+                <span className="brand-label">{`${t("label.fieldOfStudy")} (${t("spanish")})`}</span>
+                <input
+                  className="brand-input"
+                  value={createFieldOfStudyEs}
+                  onChange={(e) => setCreateFieldOfStudyEs(e.currentTarget.value)}
+                  maxLength={120}
                 />
               </label>
             </div>
@@ -967,14 +1081,14 @@ export function ProgramsModule({ role }: Props) {
                   className="btn-brand-primary w-fit px-4 py-2 text-sm font-semibold disabled:opacity-60" 
                   disabled={createPending}
                 >
-                  {createPending ? "Creating..." : "Create Program"}
+                  {createPending ? t("status.creating") : t("action.createProgram")}
                 </button>
                 <button
                   type="button"
                   className="rounded-md border border-[#9bbfed] px-4 py-2 text-sm font-semibold text-[#1f518f]"
                   onClick={() => setShowCreate(false)}
                 >
-                  Cancel
+                  {t("cancel") || "Cancel"}
                 </button>
               </div>
             </form>
@@ -995,7 +1109,7 @@ export function ProgramsModule({ role }: Props) {
               Preview counts: Curriculum {editContentPreview.curriculum}, Requirements {editContentPreview.admissionRequirements}, Careers {editContentPreview.careerOpportunities}
             </p>
             <label className="grid gap-1.5 md:max-w-sm">
-              <span className="brand-label">Tuition & Fees</span>
+              <span className="brand-label">{t("program.tuitionAndFeesLabel") || "Tuition & Fees"}</span>
               <input
                 className="brand-input"
                 value={editTuitionAndFees}
@@ -1004,7 +1118,7 @@ export function ProgramsModule({ role }: Props) {
                 placeholder="$12,500 / year"
               />
             </label>
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid gap-4 md:grid-cols-3">
               <label className="grid gap-1.5">
                 <span className="brand-label">{`${t("label.programType")} (${t("english")})`}</span>
                 <select
@@ -1014,6 +1128,7 @@ export function ProgramsModule({ role }: Props) {
                     const value = e.currentTarget.value as ProgramTypeValue | "";
                     setEditProgramType(value);
                     setEditProgramTypeFr(value ? getProgramTypeFrLabel(value) : "");
+                    setEditProgramTypeEs(value ? getProgramTypeEsLabel(value) : "");
                   }}
                   required
                 >
@@ -1040,8 +1155,25 @@ export function ProgramsModule({ role }: Props) {
                   <option value={translate("fr", "programType.onCampus")}>{translate("fr", "programType.onCampus")}</option>
                 </select>
               </label>
+              <label className="grid gap-1.5">
+                <span className="brand-label">{`${t("label.programType")} (${t("spanish")})`}</span>
+                <select
+                  className="brand-input"
+                  value={editProgramTypeEs}
+                  onChange={(e) => {
+                    const value = e.currentTarget.value;
+                    setEditProgramTypeEs(value);
+                    const derived = coerceProgramTypeValueFromEs(value);
+                    if (derived) setEditProgramType(derived);
+                  }}
+                >
+                  <option value="">{translate("es", "placeholder.selectProgramType")}</option>
+                  <option value={translate("es", "programType.online")}>{translate("es", "programType.online")}</option>
+                  <option value={translate("es", "programType.onCampus")}>{translate("es", "programType.onCampus")}</option>
+                </select>
+              </label>
             </div>
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid gap-4 md:grid-cols-3">
               <label className="grid gap-1.5">
                 <span className="brand-label">{`${t("label.degreeLevel")} (${t("english")})`}</span>
                 <select
@@ -1071,6 +1203,15 @@ export function ProgramsModule({ role }: Props) {
                 </select>
               </label>
               <label className="grid gap-1.5">
+                <span className="brand-label">{`${t("label.degreeLevel")} (${t("spanish")})`}</span>
+                <input
+                  className="brand-input"
+                  value={editDegreeLevelEs}
+                  onChange={(e) => setEditDegreeLevelEs(e.currentTarget.value)}
+                  maxLength={120}
+                />
+              </label>
+              <label className="grid gap-1.5">
                 <span className="brand-label">{`${t("label.fieldOfStudy")} (${t("english")})`}</span>
                 <input
                   className="brand-input"
@@ -1090,12 +1231,21 @@ export function ProgramsModule({ role }: Props) {
                   required
                 />
               </label>
+              <label className="grid gap-1.5">
+                <span className="brand-label">{`${t("label.fieldOfStudy")} (${t("spanish")})`}</span>
+                <input
+                  className="brand-input"
+                  value={editFieldOfStudyEs}
+                  onChange={(e) => setEditFieldOfStudyEs(e.currentTarget.value)}
+                  maxLength={120}
+                />
+              </label>
             </div>
             <label className="grid gap-1.5">
               <span className="brand-label">{t("label.visibility") || "Visibility"}</span>
               <select className="brand-input" value={editVisibility} onChange={(e) => setEditVisibility(e.target.value as "DRAFT" | "PUBLISHED")}>
-                <option value="DRAFT">Draft</option>
-                <option value="PUBLISHED">Published</option>
+                <option value="DRAFT">{t("visibility.draft")}</option>
+                <option value="PUBLISHED">{t("visibility.published")}</option>
               </select>
             </label>
             <label className="grid gap-1.5">
@@ -1163,7 +1313,7 @@ export function ProgramsModule({ role }: Props) {
         open={!!confirmDeleteProgram}
         title={t("program.deleteTitle") || "Delete Program"}
         message={confirmDeleteProgram ? t("program.deleteMessage", { title: confirmDeleteProgram.label }) : ""}
-        confirmLabel="Delete"
+        confirmLabel={t("action.delete") || "Delete"}
         destructive
         onCancel={() => setConfirmDeleteProgram(null)}
         onConfirm={() => {

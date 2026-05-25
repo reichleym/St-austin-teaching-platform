@@ -115,14 +115,14 @@ export function InvitationsClient({ initialRole = "TEACHER" }: InvitationsClient
         if (result.inviteUrl) {
           setInviteUrl(result.inviteUrl);
         }
-        setError(result.error ?? "Could not create invitation.");
+        setError(result.error ?? t("error.createInvitation") ?? "Could not create invitation.");
         return;
       }
 
-    setInviteUrl(result.inviteUrl ?? "");
-    setWarning(result.warning ?? "");
+      setInviteUrl(result.inviteUrl ?? "");
+      setWarning(result.warning ?? "");
     } catch {
-      setError("Could not create invitation.");
+      setError(t("error.createInvitation") ?? "Could not create invitation.");
     } finally {
       setIsPending(false);
     }
@@ -132,54 +132,60 @@ export function InvitationsClient({ initialRole = "TEACHER" }: InvitationsClient
     <>
       <span className="brand-chip brand-chip-accent">
         <span className="brand-accent-dot" />
-        Enrollment
+        {t("resource.enrollment") || "Enrollment"}
       </span>
-      <h1 className="brand-title brand-title-gradient mt-3 text-3xl font-semibold">Admin Invitations</h1>
-      <p className="brand-muted mt-2 text-sm">Invite admins, teachers, department heads, or students.</p>
+      <h1 className="brand-title brand-title-gradient mt-3 text-3xl font-semibold">
+        {t("invitations.title") || "Admin Invitations"}
+      </h1>
+      <p className="brand-muted mt-2 text-sm">
+        {t("invitations.subtitle") || "Invite admins, teachers, department heads, or students."}
+      </p>
 
-      <p className="brand-section-title mt-6">Invite Details</p>
+      <p className="brand-section-title mt-6">{t("invitations.detailsTitle") || "Invite Details"}</p>
       <form onSubmit={onSubmit} className="mt-6 grid gap-5">
         <div className="brand-panel p-4">
-          <p className="brand-section-title">Profile Basics</p>
+          <p className="brand-section-title">{t("invitations.profileBasicsTitle") || "Profile Basics"}</p>
           <div className="mt-3 grid gap-4 md:grid-cols-2">
             <label className="grid gap-1.5 md:col-span-2">
-              <span className="brand-label">Role</span>
+              <span className="brand-label">{t("label.role") || "Role"}</span>
               <select
                 className="brand-input"
                 name="role"
                 value={selectedRole}
                 onChange={(event) => setSelectedRole(event.currentTarget.value as InviteRole)}
               >
-                <option value="SUPER_ADMIN">Admin</option>
-                <option value="TEACHER">Teacher</option>
-                <option value="DEPARTMENT_HEAD">Department Head</option>
-                <option value="STUDENT">Student</option>
+                <option value="SUPER_ADMIN">{t("roleLabel.administrator") || "Admin"}</option>
+                <option value="TEACHER">{t("roleLabel.faculty") || "Teacher"}</option>
+                <option value="DEPARTMENT_HEAD">{t("roleLabel.departmentHead") || "Department Head"}</option>
+                <option value="STUDENT">{t("roleLabel.student") || "Student"}</option>
               </select>
-              <span className="brand-helper">Choose the invitation type first.</span>
+              <span className="brand-helper">
+                {t("invitations.roleHint") || "Choose the invitation type first."}
+              </span>
             </label>
 
             <label className="grid gap-1.5">
-              <span className="brand-label">First Name</span>
+              <span className="brand-label">{t("label.firstName") || "First Name"}</span>
               <input className="brand-input" type="text" name="firstName" required />
             </label>
 
             <label className="grid gap-1.5">
-              <span className="brand-label">Last Name</span>
+              <span className="brand-label">{t("label.lastName") || "Last Name"}</span>
               <input className="brand-input" type="text" name="lastName" required />
             </label>
 
             <label className="grid gap-1.5">
-              <span className="brand-label">Phone Number</span>
+              <span className="brand-label">{t("label.phoneNumber") || "Phone Number"}</span>
               <input className="brand-input" type="tel" name="phone" required placeholder={t('placeholder.examplePhone')} />
             </label>
 
             <label className="grid gap-1.5">
-              <span className="brand-label">Email</span>
+              <span className="brand-label">{t("label.email") || "Email"}</span>
               <input className="brand-input" type="email" name="email" required placeholder={t('placeholder.exampleEmail')} />
             </label>
 
             <label className="grid gap-1.5">
-              <span className="brand-label">Country</span>
+              <span className="brand-label">{t("label.country") || "Country"}</span>
               <select
                 className="brand-input"
                 name="country"
@@ -196,7 +202,7 @@ export function InvitationsClient({ initialRole = "TEACHER" }: InvitationsClient
                 }}
                 required
               >
-                <option value="">Select country</option>
+                <option value="">{t("adminUsers.selectCountry") || "Select country"}</option>
                 {countries.map((item) => (
                   <option key={item.code} value={item.name}>
                     {item.name}
@@ -206,7 +212,7 @@ export function InvitationsClient({ initialRole = "TEACHER" }: InvitationsClient
             </label>
 
             <label className="grid gap-1.5">
-              <span className="brand-label">State</span>
+              <span className="brand-label">{t("label.state") || "State"}</span>
               <select
                 className="brand-input"
                 name="state"
@@ -215,7 +221,7 @@ export function InvitationsClient({ initialRole = "TEACHER" }: InvitationsClient
                 disabled={!country}
                 required
               >
-                <option value="">Select state</option>
+                <option value="">{t("adminUsers.selectState") || "Select state"}</option>
                 {states.map((item) => (
                   <option key={item.code} value={item.name}>
                     {item.name}
@@ -229,11 +235,11 @@ export function InvitationsClient({ initialRole = "TEACHER" }: InvitationsClient
         {selectedRole === "TEACHER" ? (
           <div className="brand-panel p-4">
             <p className="brand-section-title">
-              Teacher Profile
+              {t("invitations.teacherProfileTitle") || "Teacher Profile"}
             </p>
             <div className="mt-3 grid gap-4 md:grid-cols-3">
               <label className="grid gap-1.5">
-                <span className="brand-label">Department</span>
+                <span className="brand-label">{t("invitations.department") || "Department"}</span>
                 <input
                   className="brand-input"
                   type="text"
@@ -243,11 +249,11 @@ export function InvitationsClient({ initialRole = "TEACHER" }: InvitationsClient
                 />
               </label>
               <label className="grid gap-1.5">
-                <span className="brand-label">Subjects</span>
+                <span className="brand-label">{t("invitations.subjects") || "Subjects"}</span>
                 <input className="brand-input" type="text" name="subjects" placeholder="Math, Physics" required />
               </label>
               <label className="grid gap-1.5">
-                <span className="brand-label">Employee ID</span>
+                <span className="brand-label">{t("invitations.employeeId") || "Employee ID"}</span>
                 <input className="brand-input" type="text" name="employeeId" required placeholder="TCH-1048" />
               </label>
             </div>
@@ -256,10 +262,10 @@ export function InvitationsClient({ initialRole = "TEACHER" }: InvitationsClient
 
         {selectedRole === "STUDENT" ? (
           <div className="brand-panel p-4">
-            <p className="brand-section-title">Student Profile</p>
+            <p className="brand-section-title">{t("invitations.studentProfileTitle") || "Student Profile"}</p>
             <div className="mt-3 grid gap-4 md:grid-cols-2">
               <label className="grid gap-1.5 md:col-span-2">
-                <span className="brand-label">Student ID</span>
+                <span className="brand-label">{t("label.studentId") || "Student ID"}</span>
                 <input
                   className="brand-input"
                   type="text"
@@ -268,19 +274,20 @@ export function InvitationsClient({ initialRole = "TEACHER" }: InvitationsClient
                   placeholder="STU-0001"
                 />
                 <span className="text-xs text-[#3a689f]">
-                  Student ID is manually assigned by admin on student registration.
+                  {t("invitations.studentIdHint") ||
+                    "Student ID is manually assigned by admin on student registration."}
                 </span>
               </label>
               <label className="grid gap-1.5">
-                <span className="brand-label">Department</span>
+                <span className="brand-label">{t("invitations.department") || "Department"}</span>
                 <input className="brand-input" type="text" name="department" required placeholder="Science" />
               </label>
               <label className="grid gap-1.5">
-                <span className="brand-label">Guardian Name</span>
+                <span className="brand-label">{t("invitations.guardianName") || "Guardian Name"}</span>
                 <input className="brand-input" type="text" name="guardianName" required />
               </label>
               <label className="grid gap-1.5">
-                <span className="brand-label">Guardian Phone</span>
+                <span className="brand-label">{t("invitations.guardianPhone") || "Guardian Phone"}</span>
                 <input className="brand-input" type="tel" name="guardianPhone" required placeholder="+1 000 000 0000" />
               </label>
             </div>
@@ -293,12 +300,16 @@ export function InvitationsClient({ initialRole = "TEACHER" }: InvitationsClient
         </div>
 
         <button className="btn-brand-primary w-full px-4 py-2.5 disabled:opacity-60" disabled={isPending}>
-          {isPending ? "Creating invite..." : "Create Invitation"}
+          {isPending
+            ? t("status.creatingInvite") || "Creating invite..."
+            : t("action.createInvitation") || "Create Invitation"}
         </button>
       </form>
 
       {inviteUrl ? (
-        <p className="mt-4 text-sm font-semibold text-emerald-700">Invitation sent successfully.</p>
+        <p className="mt-4 text-sm font-semibold text-emerald-700">
+          {t("success.invitationSent") || "Invitation sent successfully."}
+        </p>
       ) : null}
     </>
   );

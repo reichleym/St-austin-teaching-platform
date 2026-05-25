@@ -380,7 +380,8 @@ function createDraftAboutPage(): DynamicPage {
   };
 }
 
-const languageLabelFallback = (language: Language) => (language === "fr" ? "French" : "English");
+const languageLabelFallback = (language: Language) =>
+  language === "fr" ? "French" : language === "es" ? "Spanish" : "English";
 
 function LanguageLegend({
   language,
@@ -390,14 +391,15 @@ function LanguageLegend({
   isPrimary: boolean;
 }) {
   const { t } = useLanguage();
+  const languageLabel = language === "fr" ? t("french") : language === "es" ? t("spanish") : t("english");
   return (
     <div className="flex flex-wrap items-center gap-2">
       <span className="text-sm font-semibold text-[#0b3e81]">
-        {t("announcement.languageVersion", { language: languageLabelFallback(language) }) || `${languageLabelFallback(language)} version`}
+        {t("announcement.languageVersion", { language: languageLabel })}
       </span>
       {isPrimary ? (
         <span className="rounded-full border border-[#b8d3f6] bg-white px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#1f518f]">
-          {t("announcement.primaryLanguage") || "Primary"}
+          {t("announcement.primaryLanguage")}
         </span>
       ) : null}
     </div>
@@ -405,6 +407,7 @@ function LanguageLegend({
 }
 
 export default function AboutPageEditor() {
+  const { t } = useLanguage();
   const [page, setPage] = useState<DynamicPage | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -525,7 +528,7 @@ export default function AboutPageEditor() {
   if (loading) {
     return (
       <section className="brand-card p-6">
-        <p className="text-sm font-semibold text-[#2e5f9e]">Loading About page…</p>
+        <p className="text-sm font-semibold text-[#2e5f9e]">{t("websitePages.loading.about")}</p>
       </section>
     );
   }
@@ -534,8 +537,8 @@ export default function AboutPageEditor() {
     <section className="space-y-6">
       <header className="brand-card flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <h3 className="brand-title text-2xl font-black">About Page Management</h3>
-          <p className="brand-muted text-sm">Edit sections, images, and content.</p>
+          <h3 className="brand-title text-2xl font-black">{t("websitePages.management.about")}</h3>
+          <p className="brand-muted text-sm">{t("websitePages.managementSubtitle")}</p>
           {/* {!page?.id ? (
             <p className="mt-1 text-xs font-semibold text-[#845d00]">
               This page hasn&apos;t been created yet — saving will create it.
@@ -549,7 +552,7 @@ export default function AboutPageEditor() {
             disabled={loading || saving}
             className="btn-brand-secondary px-4 py-2 text-sm font-semibold disabled:opacity-60"
           >
-            Refresh
+            {t("action.refresh")}
           </button>
           <button
             type="button"
@@ -557,23 +560,23 @@ export default function AboutPageEditor() {
             disabled={saving || !page}
             className="btn-brand-primary px-5 py-2.5 text-sm font-semibold disabled:opacity-60"
           >
-            {saving ? "Saving…" : "Save changes"}
+            {saving ? t("status.saving") : t("action.saveChanges")}
           </button>
         </div>
       </header>
 
       {!page ? (
         <section className="brand-card p-6">
-          <p className="text-sm font-semibold text-[#083672]">About page data is unavailable.</p>
-          <p className="brand-muted mt-1 text-sm">Press Refresh to try again.</p>
+          <p className="text-sm font-semibold text-[#083672]">{t("websitePages.unavailable.about")}</p>
+          <p className="brand-muted mt-1 text-sm">{t("websitePages.pressRefresh")}</p>
         </section>
       ) : (
         <>
           <section className="brand-card p-6">
-            <h4 className="brand-title text-xl font-black">Page Settings</h4>
+            <h4 className="brand-title text-xl font-black">{t("pageSettings.title")}</h4>
             <div className="mt-4 grid gap-4">
               <label className="grid gap-1.5">
-                <span className="brand-label">Page title</span>
+                <span className="brand-label">{t("dynamicPages.pageTitle")}</span>
                 <input
                   type="text"
                   value={page.title}
@@ -616,6 +619,7 @@ interface SectionEditorProps {
 }
 
 function SectionCard({ section, onUpdate }: SectionEditorProps) {
+  const { t } = useLanguage();
   const sectionConfig: Record<string, { label: string; description: string }> = {
     BannerSection: {
       label: "Hero Banner",
@@ -652,16 +656,19 @@ function SectionCard({ section, onUpdate }: SectionEditorProps) {
   };
 
   const config =
-    sectionConfig[section.componentType] || { label: section.sectionKey, description: "Edit this section." };
+    sectionConfig[section.componentType] || { label: section.sectionKey, description: t("websitePages.editSectionFallback") };
+
+  const configLabelKey = `websitePages.about.section.${section.componentType}.label`;
+  const configDescriptionKey = `websitePages.about.section.${section.componentType}.description`;
 
   return (
     <section className="brand-card p-6">
       <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h3 className="brand-title text-2xl font-black">{config.label}</h3>
-          <p className="brand-muted text-sm">{config.description}</p>
+          <h3 className="brand-title text-2xl font-black">{t(configLabelKey, undefined, config.label)}</h3>
+          <p className="brand-muted text-sm">{t(configDescriptionKey, undefined, config.description)}</p>
         </div>
-        <span className="brand-chip">SECTION {section.position + 1}</span>
+        <span className="brand-chip">{t("websitePages.sectionChip", { number: section.position + 1 })}</span>
       </div>
 
       {section.componentType === "BannerSection" && (
@@ -700,7 +707,7 @@ function SectionCard({ section, onUpdate }: SectionEditorProps) {
         "StatisticsSection",
       ].includes(section.componentType) && (
         <div className="space-y-2">
-          <p className="text-sm text-slate-500">This section type is not supported by the visual editor.</p>
+          <p className="text-sm text-slate-500">{t("websitePages.unsupportedSectionType")}</p>
         </div>
       )}
     </section>
@@ -740,7 +747,7 @@ function BannerSectionForm({
           >
             {supportedLanguages.map((entryLanguage) => (
               <option key={entryLanguage} value={entryLanguage}>
-                {languageLabelFallback(entryLanguage)}
+                {entryLanguage === "fr" ? t("french") : entryLanguage === "es" ? t("spanish") : t("english")}
               </option>
             ))}
           </select>
@@ -754,7 +761,7 @@ function BannerSectionForm({
               <fieldset key={entryLanguage} className="grid gap-3 rounded-2xl border border-[#c6ddfa] bg-[#f8fbff] p-4">
                 <LanguageLegend language={entryLanguage} isPrimary={isPrimary} />
                 <AdminImagePicker
-                  label="Background image"
+                  label={t("label.backgroundImage")}
                   value={asString(fields.bgImg)}
                   onChange={(next) => updateTranslation(entryLanguage, { ...fields, bgImg: next, bgImgStorageKey: undefined })}
                   onUpload={(result) => updateTranslation(entryLanguage, { ...fields, bgImg: result.publicUrl, bgImgStorageKey: result.storageKey })}
@@ -762,7 +769,7 @@ function BannerSectionForm({
                 />
 
                 <label className="grid gap-1.5">
-                  <span className="brand-label">Title</span>
+                  <span className="brand-label">{t("label.title")}</span>
                   <input
                     className="brand-input"
                     value={asString(fields.title)}
@@ -772,7 +779,7 @@ function BannerSectionForm({
                 </label>
 
                 <label className="grid gap-1.5">
-                  <span className="brand-label">Description</span>
+                  <span className="brand-label">{t("label.description")}</span>
                   <textarea
                     className="brand-input"
                     value={asString(fields.description)}
@@ -821,7 +828,7 @@ function HistorySectionForm({
           >
             {supportedLanguages.map((entryLanguage) => (
               <option key={entryLanguage} value={entryLanguage}>
-                {languageLabelFallback(entryLanguage)}
+                {entryLanguage === "fr" ? t("french") : entryLanguage === "es" ? t("spanish") : t("english")}
               </option>
             ))}
           </select>
@@ -901,7 +908,7 @@ function MissionVisionSectionForm({
         >
           {supportedLanguages.map((entryLanguage) => (
             <option key={entryLanguage} value={entryLanguage}>
-              {languageLabelFallback(entryLanguage)}
+              {entryLanguage === "fr" ? t("french") : entryLanguage === "es" ? t("spanish") : t("english")}
             </option>
           ))}
         </select>
@@ -1066,7 +1073,7 @@ function IconCardSectionForm({
           >
             {supportedLanguages.map((entryLanguage) => (
               <option key={entryLanguage} value={entryLanguage}>
-                {languageLabelFallback(entryLanguage)}
+                {entryLanguage === "fr" ? t("french") : entryLanguage === "es" ? t("spanish") : t("english")}
               </option>
             ))}
           </select>
@@ -1240,7 +1247,7 @@ function TeamGridSectionForm({
           >
             {supportedLanguages.map((entryLanguage) => (
               <option key={entryLanguage} value={entryLanguage}>
-                {languageLabelFallback(entryLanguage)}
+                {entryLanguage === "fr" ? t("french") : entryLanguage === "es" ? t("spanish") : t("english")}
               </option>
             ))}
           </select>
@@ -1411,7 +1418,7 @@ function CtaSectionForm({
           >
             {supportedLanguages.map((entryLanguage) => (
               <option key={entryLanguage} value={entryLanguage}>
-                {languageLabelFallback(entryLanguage)}
+                {entryLanguage === "fr" ? t("french") : entryLanguage === "es" ? t("spanish") : t("english")}
               </option>
             ))}
           </select>
@@ -1553,7 +1560,7 @@ function CoreValuesSectionForm({
           >
             {supportedLanguages.map((entryLanguage) => (
               <option key={entryLanguage} value={entryLanguage}>
-                {languageLabelFallback(entryLanguage)}
+                {entryLanguage === "fr" ? t("french") : entryLanguage === "es" ? t("spanish") : t("english")}
               </option>
             ))}
           </select>
@@ -1705,7 +1712,7 @@ function StatisticsSectionForm({
           >
             {supportedLanguages.map((entryLanguage) => (
               <option key={entryLanguage} value={entryLanguage}>
-                {languageLabelFallback(entryLanguage)}
+                {entryLanguage === "fr" ? t("french") : entryLanguage === "es" ? t("spanish") : t("english")}
               </option>
             ))}
           </select>

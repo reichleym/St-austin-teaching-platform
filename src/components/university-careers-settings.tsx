@@ -60,6 +60,7 @@ export function UniversityCareersSettings() {
             const localizations: Record<Language, CareerLocalization> = {
               en: { title: "", description: "" },
               fr: { title: "", description: "" },
+              es: { title: "", description: "" },
             };
 
             for (const entryLanguage of supportedLanguages) {
@@ -185,6 +186,7 @@ export function UniversityCareersSettings() {
         localizations: {
           en: { title: "", description: "" },
           fr: { title: "", description: "" },
+          es: { title: "", description: "" },
         },
         isActive: true,
       },
@@ -195,7 +197,8 @@ export function UniversityCareersSettings() {
     setCareers((prev) => prev.filter((career) => career.id !== careerId));
   };
 
-  const languageLabel = (value: Language) => (value === "fr" ? t("french") : t("english"));
+  const languageLabel = (value: Language) =>
+    value === "fr" ? t("french") : value === "es" ? t("spanish") : t("english");
 
   const onUpdateSourceLanguage = (careerId: string, value: string) => {
     const nextLanguage = parseCareerLanguage(value);

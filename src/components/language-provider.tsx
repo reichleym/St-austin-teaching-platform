@@ -28,6 +28,7 @@ function resolveBrowserLanguage(): Language {
   if (typeof navigator === "undefined") return defaultLanguage;
   const candidate = navigator.language?.toLowerCase() ?? "";
   if (candidate.startsWith("fr")) return "fr";
+  if (candidate.startsWith("es")) return "es";
   return defaultLanguage;
 }
 

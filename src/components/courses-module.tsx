@@ -21,10 +21,12 @@ type CourseItem = {
   code: string;
   title: string;
   titleFr: string | null;
+  titleEs: string | null;
   degreeLevel: string | null;
   fieldOfStudy: string | null;
   description: string | null;
   descriptionFr: string | null;
+  descriptionEs: string | null;
   programDetails: ProgramDetails | null;
   startDate: string | null;
   endDate: string | null;
@@ -148,8 +150,12 @@ export function CoursesModule({ role, viewMode = "all", showModuleManagement = t
 
   const visibilityLabel = (value: CourseItem["visibility"]) =>
     value === "DRAFT" ? t("visibility.draft") : t("visibility.published");
-  const getCourseDisplayTitle = (course: { title: string; titleFr?: string | null }) =>
-    language === "fr" && course.titleFr ? course.titleFr : course.title;
+  const getCourseDisplayTitle = (course: { title: string; titleFr?: string | null; titleEs?: string | null }) =>
+    language === "fr" && course.titleFr
+      ? course.titleFr
+      : language === "es" && course.titleEs
+        ? course.titleEs
+        : course.title;
 
   const [courses, setCourses] = useState<CourseItem[]>([]);
   const [teachers, setTeachers] = useState<PersonOption[]>([]);
@@ -163,8 +169,10 @@ export function CoursesModule({ role, viewMode = "all", showModuleManagement = t
   const [editCourseId, setEditCourseId] = useState("");
   const [createTitle, setCreateTitle] = useState("");
   const [createTitleFr, setCreateTitleFr] = useState("");
+  const [createTitleEs, setCreateTitleEs] = useState("");
   const [createDescription, setCreateDescription] = useState("");
   const [createDescriptionFr, setCreateDescriptionFr] = useState("");
+  const [createDescriptionEs, setCreateDescriptionEs] = useState("");
   const [createStartDate, setCreateStartDate] = useState("");
   const [createEndDate, setCreateEndDate] = useState("");
   const [createVisibility, setCreateVisibility] = useState<"DRAFT" | "PUBLISHED">("DRAFT");
@@ -178,8 +186,10 @@ export function CoursesModule({ role, viewMode = "all", showModuleManagement = t
 
   const [editTitle, setEditTitle] = useState("");
   const [editTitleFr, setEditTitleFr] = useState("");
+  const [editTitleEs, setEditTitleEs] = useState("");
   const [editDescription, setEditDescription] = useState("");
   const [editDescriptionFr, setEditDescriptionFr] = useState("");
+  const [editDescriptionEs, setEditDescriptionEs] = useState("");
   const [editStartDate, setEditStartDate] = useState("");
   const [editEndDate, setEditEndDate] = useState("");
   const [editVisibility, setEditVisibility] = useState<"DRAFT" | "PUBLISHED">("DRAFT");
@@ -254,8 +264,10 @@ export function CoursesModule({ role, viewMode = "all", showModuleManagement = t
 
     setEditTitle(selected.title);
     setEditTitleFr(selected.titleFr ?? "");
+    setEditTitleEs(selected.titleEs ?? "");
     setEditDescription(selected.description ?? "");
     setEditDescriptionFr(selected.descriptionFr ?? "");
+    setEditDescriptionEs(selected.descriptionEs ?? "");
     setEditStartDate(toDateInputValue(selected.startDate));
     setEditEndDate(toDateInputValue(selected.endDate));
     setEditVisibility(selected.visibility);
@@ -384,8 +396,10 @@ export function CoursesModule({ role, viewMode = "all", showModuleManagement = t
         body: JSON.stringify({
           title: createTitle,
           titleFr: createTitleFr,
+          titleEs: createTitleEs,
           description: createDescription,
           descriptionFr: createDescriptionFr,
+          descriptionEs: createDescriptionEs,
           startDate: createStartDate,
           endDate: createEndDate,
           visibility: createVisibility,
@@ -406,9 +420,11 @@ export function CoursesModule({ role, viewMode = "all", showModuleManagement = t
       setShowCreate(false);
       setCreateTitle("");
       setCreateTitleFr("");
+      setCreateTitleEs("");
       
       setCreateDescription("");
       setCreateDescriptionFr("");
+      setCreateDescriptionEs("");
       setCreateStartDate("");
       setCreateEndDate("");
       setCreateVisibility("DRAFT");
@@ -443,8 +459,10 @@ export function CoursesModule({ role, viewMode = "all", showModuleManagement = t
           courseId: editCourseId,
           title: editTitle,
           titleFr: editTitleFr,
+          titleEs: editTitleEs,
           description: editDescription,
           descriptionFr: editDescriptionFr,
+          descriptionEs: editDescriptionEs,
           startDate: editStartDate,
           endDate: editEndDate,
           visibility: editVisibility,
@@ -817,7 +835,7 @@ export function CoursesModule({ role, viewMode = "all", showModuleManagement = t
           <section className="brand-card w-full max-w-5xl p-5">
             <p className="brand-section-title">{t("course.createTitle")}</p>
             <form className="mt-3 grid gap-4" onSubmit={onCreateCourse}>
-              <div className="grid gap-4 md:grid-cols-2">
+              <div className="grid gap-4 md:grid-cols-3">
                 <label className="grid gap-1.5">
                   <span className="brand-label">{`${t("label.courseTitle")} (${t("english")})`}</span>
                   <input
@@ -836,6 +854,15 @@ export function CoursesModule({ role, viewMode = "all", showModuleManagement = t
                     onChange={(event) => setCreateTitleFr(event.currentTarget.value)}
                     maxLength={120}
                     required
+                  />
+                </label>
+                <label className="grid gap-1.5">
+                  <span className="brand-label">{`${t("label.courseTitle")} (${t("spanish")})`}</span>
+                  <input
+                    className="brand-input"
+                    value={createTitleEs}
+                    onChange={(event) => setCreateTitleEs(event.currentTarget.value)}
+                    maxLength={120}
                   />
                 </label>
               </div>
@@ -969,7 +996,7 @@ export function CoursesModule({ role, viewMode = "all", showModuleManagement = t
                   </div>
                 </div>
               </div>
-              <div className="grid gap-4 md:grid-cols-2">
+              <div className="grid gap-4 md:grid-cols-3">
                 <label className="grid gap-1.5">
                   <span className="brand-label">{`${t("label.descriptionOptional")} (${t("english")})`}</span>
                   <textarea
@@ -985,6 +1012,15 @@ export function CoursesModule({ role, viewMode = "all", showModuleManagement = t
                     className="brand-input min-h-[90px]"
                     value={createDescriptionFr}
                     onChange={(event) => setCreateDescriptionFr(event.currentTarget.value)}
+                    maxLength={2000}
+                  />
+                </label>
+                <label className="grid gap-1.5">
+                  <span className="brand-label">{`${t("label.descriptionOptional")} (${t("spanish")})`}</span>
+                  <textarea
+                    className="brand-input min-h-[90px]"
+                    value={createDescriptionEs}
+                    onChange={(event) => setCreateDescriptionEs(event.currentTarget.value)}
                     maxLength={2000}
                   />
                 </label>
@@ -1079,7 +1115,7 @@ export function CoursesModule({ role, viewMode = "all", showModuleManagement = t
               <span className="brand-label">{t("label.course")}</span>
               <input className="brand-input" value={courses.find((course) => course.id === editCourseId)?.code ?? ""} disabled />
             </label>
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid gap-4 md:grid-cols-3">
               <label className="grid gap-1.5">
                 <span className="brand-label">{`${t("label.courseTitle")} (${t("english")})`}</span>
                 <input
@@ -1098,6 +1134,15 @@ export function CoursesModule({ role, viewMode = "all", showModuleManagement = t
                   onChange={(event) => setEditTitleFr(event.currentTarget.value)}
                   maxLength={120}
                   required
+                />
+              </label>
+              <label className="grid gap-1.5">
+                <span className="brand-label">{`${t("label.courseTitle")} (${t("spanish")})`}</span>
+                <input
+                  className="brand-input"
+                  value={editTitleEs}
+                  onChange={(event) => setEditTitleEs(event.currentTarget.value)}
+                  maxLength={120}
                 />
               </label>
             </div>
@@ -1231,7 +1276,7 @@ export function CoursesModule({ role, viewMode = "all", showModuleManagement = t
                 </div>
               </div>
             </div>
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid gap-4 md:grid-cols-3">
               <label className="grid gap-1.5">
                 <span className="brand-label">{`${t("label.descriptionOptional")} (${t("english")})`}</span>
                 <textarea
@@ -1247,6 +1292,15 @@ export function CoursesModule({ role, viewMode = "all", showModuleManagement = t
                   className="brand-input min-h-[90px]"
                   value={editDescriptionFr}
                   onChange={(event) => setEditDescriptionFr(event.currentTarget.value)}
+                  maxLength={2000}
+                />
+              </label>
+              <label className="grid gap-1.5">
+                <span className="brand-label">{`${t("label.descriptionOptional")} (${t("spanish")})`}</span>
+                <textarea
+                  className="brand-input min-h-[90px]"
+                  value={editDescriptionEs}
+                  onChange={(event) => setEditDescriptionEs(event.currentTarget.value)}
                   maxLength={2000}
                 />
               </label>

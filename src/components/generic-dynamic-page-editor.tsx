@@ -106,7 +106,7 @@ function createDraftDynamicPage(slug: string): DynamicPage {
 
 function LanguageLegend({ language, isPrimary }: { language: Language; isPrimary: boolean; }) {
   const { t } = useLanguage();
-  const languageLabel = language === "fr" ? t("french") : t("english");
+  const languageLabel = language === "fr" ? t("french") : language === "es" ? t("spanish") : t("english");
   return (
     <div className="flex flex-wrap items-center gap-2">
       <span className="text-sm font-semibold text-[#0b3e81]">{t("announcement.languageVersion", { language: languageLabel })}</span>

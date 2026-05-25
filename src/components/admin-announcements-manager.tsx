@@ -96,7 +96,8 @@ export function AdminAnnouncementsManager({ initialAnnouncements, detailBaseHref
   const [editDraft, setEditDraft] = useState<EditDraft>(createEmptyEditDraft(initialSourceLanguage));
   const [isEditPending, setIsEditPending] = useState(false);
 
-  const languageLabel = (value: Language) => (value === "fr" ? t("french") : t("english"));
+  const languageLabel = (value: Language) =>
+    value === "fr" ? t("french") : value === "es" ? t("spanish") : t("english");
 
   const updateLocalization = (
     targetLanguage: Language,

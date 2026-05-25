@@ -20,10 +20,12 @@ type CourseSnapshot = {
   code: string;
   title: string;
   titleFr: string | null;
+  titleEs: string | null;
   degreeLevel: string | null;
   fieldOfStudy: string | null;
   description: string | null;
   descriptionFr: string | null;
+  descriptionEs: string | null;
   startDate: string | null;
   endDate: string | null;
   visibility: "DRAFT" | "PUBLISHED";
@@ -64,9 +66,11 @@ export function CourseEditModalTrigger({ course, teachers, students, departmentH
 
   const [title, setTitle] = useState(course.title);
   const [titleFr, setTitleFr] = useState(course.titleFr ?? "");
+  const [titleEs, setTitleEs] = useState(course.titleEs ?? "");
   
   const [description, setDescription] = useState(course.description ?? "");
   const [descriptionFr, setDescriptionFr] = useState(course.descriptionFr ?? "");
+  const [descriptionEs, setDescriptionEs] = useState(course.descriptionEs ?? "");
   const [startDate, setStartDate] = useState(toDateInputValue(course.startDate));
   const [endDate, setEndDate] = useState(toDateInputValue(course.endDate));
   const [visibility, setVisibility] = useState<"DRAFT" | "PUBLISHED">(course.visibility);
@@ -101,9 +105,11 @@ export function CourseEditModalTrigger({ course, teachers, students, departmentH
     setError("");
     setTitle(course.title);
     setTitleFr(course.titleFr ?? "");
+    setTitleEs(course.titleEs ?? "");
     
     setDescription(course.description ?? "");
     setDescriptionFr(course.descriptionFr ?? "");
+    setDescriptionEs(course.descriptionEs ?? "");
     setStartDate(toDateInputValue(course.startDate));
     setEndDate(toDateInputValue(course.endDate));
     setVisibility(course.visibility);
@@ -185,6 +191,7 @@ export function CourseEditModalTrigger({ course, teachers, students, departmentH
     event.preventDefault();
     const nextTitle = title.trim();
     const nextTitleFr = titleFr.trim();
+    const nextTitleEs = titleEs.trim();
     if (!nextTitle) {
       setError(t("error.courseTitleRequired"));
       return;
@@ -210,8 +217,10 @@ export function CourseEditModalTrigger({ course, teachers, students, departmentH
           courseId: course.id,
           title: nextTitle,
           titleFr: nextTitleFr,
+          titleEs: nextTitleEs || null,
           description: description.trim(),
           descriptionFr: descriptionFr.trim(),
+          descriptionEs: descriptionEs.trim() || null,
           startDate,
           endDate,
           visibility,
@@ -255,7 +264,7 @@ export function CourseEditModalTrigger({ course, teachers, students, departmentH
                     <span className="brand-label">{t("label.course")}</span>
                     <input className="brand-input" value={course.code} disabled />
                   </label>
-                  <div className="grid gap-4 md:grid-cols-2">
+                  <div className="grid gap-4 md:grid-cols-3">
                     <label className="grid gap-1.5">
                       <span className="brand-label">{`${t("label.courseTitle")} (${t("english")})`}</span>
                       <input
@@ -274,6 +283,15 @@ export function CourseEditModalTrigger({ course, teachers, students, departmentH
                         onChange={(event) => setTitleFr(event.currentTarget.value)}
                         maxLength={120}
                         required
+                      />
+                    </label>
+                    <label className="grid gap-1.5">
+                      <span className="brand-label">{`${t("label.courseTitle")} (${t("spanish")})`}</span>
+                      <input
+                        className="brand-input"
+                        value={titleEs}
+                        onChange={(event) => setTitleEs(event.currentTarget.value)}
+                        maxLength={120}
                       />
                     </label>
                   </div>
@@ -345,7 +363,7 @@ export function CourseEditModalTrigger({ course, teachers, students, departmentH
                       </div>
                     </div>
                   </label>
-                  <div className="grid gap-4 md:grid-cols-2">
+                  <div className="grid gap-4 md:grid-cols-3">
                     <label className="grid gap-1.5">
                       <span className="brand-label">{`${t("label.descriptionOptional")} (${t("english")})`}</span>
                       <textarea
@@ -361,6 +379,15 @@ export function CourseEditModalTrigger({ course, teachers, students, departmentH
                         className="brand-input min-h-[90px]"
                         value={descriptionFr}
                         onChange={(event) => setDescriptionFr(event.currentTarget.value)}
+                        maxLength={2000}
+                      />
+                    </label>
+                    <label className="grid gap-1.5">
+                      <span className="brand-label">{`${t("label.descriptionOptional")} (${t("spanish")})`}</span>
+                      <textarea
+                        className="brand-input min-h-[90px]"
+                        value={descriptionEs}
+                        onChange={(event) => setDescriptionEs(event.currentTarget.value)}
                         maxLength={2000}
                       />
                     </label>

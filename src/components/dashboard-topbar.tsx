@@ -66,6 +66,7 @@ export function DashboardTopbar({ name, email, role }: DashboardTopbarProps) {
               >
                 <option value="en">{t("english")}</option>
                 <option value="fr">{t("french")}</option>
+                <option value="es">{t("spanish")}</option>
               </select>
             </label>
             <LogoutButton role={role} />

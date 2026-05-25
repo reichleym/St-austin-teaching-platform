@@ -224,7 +224,8 @@ function createDraftDonationsPage(): DynamicPage {
   };
 }
 
-const languageLabelFallback = (language: Language) => (language === "fr" ? "French" : "English");
+const languageLabelFallback = (language: Language) =>
+  language === "fr" ? "French" : language === "es" ? "Spanish" : "English";
 
 function LanguageLegend({ language, isPrimary }: { language: Language; isPrimary: boolean }) {
   const { t } = useLanguage();
@@ -237,6 +238,7 @@ function LanguageLegend({ language, isPrimary }: { language: Language; isPrimary
 }
 
 export default function DonationsEditor() {
+  const { t } = useLanguage();
   const [page, setPage] = useState<DynamicPage | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -322,26 +324,32 @@ export default function DonationsEditor() {
 
   const updateSectionContent = (sectionId: string | undefined, sectionKey: string, newContent: JsonObject) => { setPage((prev) => { if (!prev) return prev; const nextSections = prev.sections.map((section) => { if (sectionId && section.id === sectionId) return { ...section, content: newContent }; if (!sectionId && section.sectionKey === sectionKey) return { ...section, content: newContent }; return section; }); return { ...prev, sections: nextSections }; }); };
 
-  if (loading) { return (<section className="brand-card p-6"><p className="text-sm font-semibold text-[#2e5f9e]">Loading Donations page…</p></section>); }
+  if (loading) {
+    return (
+      <section className="brand-card p-6">
+        <p className="text-sm font-semibold text-[#2e5f9e]">{t("websitePages.loading.donations")}</p>
+      </section>
+    );
+  }
 
   return (
     <section className="space-y-6">
       <header className="brand-card flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <h3 className="brand-title text-2xl font-black">Donations Page Management</h3>
-          <p className="brand-muted text-sm">Edit sections, images, and content.</p>
+          <h3 className="brand-title text-2xl font-black">{t("websitePages.management.donations")}</h3>
+          <p className="brand-muted text-sm">{t("websitePages.managementSubtitle")}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <button type="button" onClick={fetchDonationsPage} disabled={loading || saving} className="btn-brand-secondary px-4 py-2 text-sm font-semibold disabled:opacity-60">Refresh</button>
-          <button type="button" onClick={handleSave} disabled={saving || !page} className="btn-brand-primary px-5 py-2.5 text-sm font-semibold disabled:opacity-60">{saving ? "Saving…" : "Save changes"}</button>
+          <button type="button" onClick={fetchDonationsPage} disabled={loading || saving} className="btn-brand-secondary px-4 py-2 text-sm font-semibold disabled:opacity-60">{t("action.refresh")}</button>
+          <button type="button" onClick={handleSave} disabled={saving || !page} className="btn-brand-primary px-5 py-2.5 text-sm font-semibold disabled:opacity-60">{saving ? t("status.saving") : t("action.saveChanges")}</button>
         </div>
       </header>
 
       {error ? (<section className="brand-card border border-red-100 bg-red-50 p-4"><p className="text-sm font-semibold text-red-800">{error}</p></section>) : null}
 
-      {!page ? (<section className="brand-card p-6"><p className="text-sm font-semibold text-[#083672]">Donations page data is unavailable.</p><p className="brand-muted mt-1 text-sm">Press Refresh to try again.</p></section>) : (
+      {!page ? (<section className="brand-card p-6"><p className="text-sm font-semibold text-[#083672]">{t("websitePages.unavailable.donations")}</p><p className="brand-muted mt-1 text-sm">{t("websitePages.pressRefresh")}</p></section>) : (
         <>
-          <section className="brand-card p-6"><h4 className="brand-title text-xl font-black">Page Settings</h4><div className="mt-4 grid gap-4"><label className="grid gap-1.5"><span className="brand-label">Page title</span><input type="text" value={page.title} onChange={(e) => setPage({ ...page, title: e.target.value })} className="brand-input" /></label></div></section>
+          <section className="brand-card p-6"><h4 className="brand-title text-xl font-black">{t("pageSettings.title")}</h4><div className="mt-4 grid gap-4"><label className="grid gap-1.5"><span className="brand-label">{t("dynamicPages.pageTitle")}</span><input type="text" value={page.title} onChange={(e) => setPage({ ...page, title: e.target.value })} className="brand-input" /></label></div></section>
 
           <section className="space-y-6">{page.sections.slice().sort((a, b) => a.position - b.position).map((section) => (<SectionCard key={section.id || section.sectionKey} section={section} onUpdate={(content) => updateSectionContent(section.id, section.sectionKey, content)} />))}</section>
         </>
@@ -353,6 +361,7 @@ export default function DonationsEditor() {
 interface SectionEditorProps { section: PageSection; onUpdate: (content: JsonObject) => void; }
 
 function SectionCard({ section, onUpdate }: SectionEditorProps) {
+  const { t } = useLanguage();
   const sectionConfig: Record<string, { label: string; description: string }> = {
     BannerSection: { label: "Hero Banner", description: "Intro banner with title, description, and background image." },
     IconCard: { label: "How to Give", description: "Grid of donation options and descriptions." },
@@ -364,16 +373,18 @@ function SectionCard({ section, onUpdate }: SectionEditorProps) {
     CtaSection: { label: "Call to Action", description: "Bottom section with title, description, and buttons." },
   };
 
-  const config = sectionConfig[section.componentType] || { label: section.sectionKey, description: "Edit this section." };
+  const config = sectionConfig[section.componentType] || { label: section.sectionKey, description: t("websitePages.editSectionFallback") };
+  const configLabelKey = `websitePages.donations.section.${section.componentType}.label`;
+  const configDescriptionKey = `websitePages.donations.section.${section.componentType}.description`;
 
   return (
     <section className="brand-card p-6">
       <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h3 className="brand-title text-2xl font-black">{config.label}</h3>
-          <p className="brand-muted text-sm">{config.description}</p>
+          <h3 className="brand-title text-2xl font-black">{t(configLabelKey, undefined, config.label)}</h3>
+          <p className="brand-muted text-sm">{t(configDescriptionKey, undefined, config.description)}</p>
         </div>
-        <span className="brand-chip">SECTION {section.position + 1}</span>
+        <span className="brand-chip">{t("websitePages.sectionChip", { number: section.position + 1 })}</span>
       </div>
 
       {section.componentType === "BannerSection" && <BannerSectionForm content={section.content} onUpdate={onUpdate} />}

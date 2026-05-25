@@ -48,6 +48,7 @@ function createNewEvent(defaultSourceLanguage: Language = "en"): EditableCalenda
     localizations: {
       en: { title: "" },
       fr: { title: "" },
+      es: { title: "" },
     },
     date: getLocalDateString(),
     startTime: "09:00",
@@ -96,6 +97,7 @@ export function CalendarEventsSettings() {
             const localizations: Record<Language, CalendarEventLocalization> = {
               en: { title: "" },
               fr: { title: "" },
+              es: { title: "" },
             };
 
             for (const entryLanguage of supportedLanguages) {
@@ -149,7 +151,8 @@ export function CalendarEventsSettings() {
     );
   };
 
-  const languageLabel = (value: Language) => (value === "fr" ? t("french") : t("english"));
+  const languageLabel = (value: Language) =>
+    value === "fr" ? t("french") : value === "es" ? t("spanish") : t("english");
 
   const onUpdateSourceLanguage = (eventId: string, value: string) => {
     const nextLanguage = parseCalendarEventLanguage(value);

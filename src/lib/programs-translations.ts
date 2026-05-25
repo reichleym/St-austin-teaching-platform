@@ -203,6 +203,15 @@ export function createEmptyProgramLocalizationDrafts(): Record<Language, Program
       careerOpportunities: "",
       programContent: "",
     },
+    es: {
+      title: "",
+      description: "",
+      overview: "",
+      curriculum: "",
+      admissionRequirements: "",
+      careerOpportunities: "",
+      programContent: "",
+    },
   };
 }
 
@@ -376,4 +385,3 @@ export function buildProgramLocalizationPayload(input: {
     },
   };
 }
-

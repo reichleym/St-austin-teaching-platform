@@ -236,8 +236,10 @@ model Course {
   code               String              @unique
   title              String
   titleFr            String?
+  titleEs            String?
   description        String?
   descriptionFr      String?
+  descriptionEs      String?
   programContent     String?
   startDate          DateTime?
   endDate            DateTime?
@@ -260,14 +262,18 @@ model Program {
   title              String
   degreeLevel        String?
   degreeLevelFr      String?
+  degreeLevelEs      String?
   fieldOfStudy       String?
   fieldOfStudyFr     String?
+  fieldOfStudyEs     String?
   description        String?
   programContent     String?
   programType        String?
   programTypeFr      String?
+  programTypeEs      String?
   programDuration    String?
   programDurationFr  String?
+  programDurationEs  String?
   sourceLanguage     String              @default("en")
   translations       Json?
   visibility         ProgramVisibility @default(DRAFT)
