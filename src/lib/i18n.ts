@@ -4017,8 +4017,13 @@ const contentTranslations: Record<Language, Record<string, string>> = {
 
 const humanizeKey = (key: string) => {
   const segment = key.split(".").pop() ?? key;
-  return segment
-    .split(/[_-]/)
+  const withSpaces = segment
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2")
+    .replace(/[_-]+/g, " ");
+  return withSpaces
+    .split(/\s+/)
+    .filter(Boolean)
     .map((word) => (word ? `${word[0].toUpperCase()}${word.slice(1).toLowerCase()}` : ""))
     .join(" ");
 };
