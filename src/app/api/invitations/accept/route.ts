@@ -58,19 +58,19 @@ export async function POST(request: Request) {
 
   let invite:
     | {
-        id: string;
-        email: string;
-        name: string | null;
-        phone: string | null;
-        department: string | null;
-        guardianName: string | null;
-        guardianPhone: string | null;
-        country: string | null;
-        state: string | null;
-        role: Role | string;
-        expiresAt: Date;
-        acceptedAt: Date | null;
-      }
+      id: string;
+      email: string;
+      name: string | null;
+      phone: string | null;
+      department: string | null;
+      guardianName: string | null;
+      guardianPhone: string | null;
+      country: string | null;
+      state: string | null;
+      role: Role | string;
+      expiresAt: Date;
+      acceptedAt: Date | null;
+    }
     | null = null;
 
   try {
@@ -218,6 +218,7 @@ export async function POST(request: Request) {
             passwordHash,
             role: invite.role as Role,
             status: UserStatus.ACTIVE,
+            emailVerified: new Date(),
             phone: invitedPhone || null,
             department: invitedDepartment || null,
             guardianName: invitedGuardianName || null,
@@ -260,6 +261,7 @@ export async function POST(request: Request) {
             passwordHash,
             role: invite.role as Role,
             status: UserStatus.ACTIVE,
+            emailVerified: new Date(),
             phone: invitedPhone || null,
             department: invitedDepartment || null,
             guardianName: invitedGuardianName || null,

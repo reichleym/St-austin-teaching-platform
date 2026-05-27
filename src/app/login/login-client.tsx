@@ -73,7 +73,9 @@ export default function LoginClient({ callbackUrl }: Props) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email, password, loginAs, audience: "USER" }),
     });
+
     const precheckRaw = await precheck.text();
+    console.log("precheckRaw>>>>>>>", precheckRaw)
     const precheckResult = precheckRaw
       ? (JSON.parse(precheckRaw) as { ok?: boolean; code?: LoginFailureCode; email?: string })
       : {};
