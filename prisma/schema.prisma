@@ -74,6 +74,7 @@ enum AdminActionType {
   UPDATE_ANNOUNCEMENT
   DELETE_ANNOUNCEMENT
   UPDATE_SYSTEM_SETTINGS
+  DELETE_USER
 }
 
 enum AnnouncementAudience {

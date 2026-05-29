@@ -6,6 +6,7 @@ import { LoadingIndicator } from "@/components/loading-indicator";
 import { ToastMessage } from "@/components/toast-message";
 import { useLanguage } from "@/components/language-provider";
 import { getLanguageLocale } from "@/lib/i18n";
+import { ConfirmModal } from "@/components/confirm-modal";
 
 type UserStatus = "ACTIVE" | "DISABLED";
 
@@ -104,6 +105,8 @@ export function AdminUserManagementTable({ entityKey, title, emptyText, users }:
   const [searchTerm, setSearchTerm] = useState("");
   const [pageSize, setPageSize] = useState(10);
   const [currentPage, setCurrentPage] = useState(1);
+  const [deletingUserId, setDeletingUserId] = useState<string | null>(null);
+  const [deleteDialogUser, setDeleteDialogUser] = useState<ManagedUser | null>(null);
 
   const activeCount = useMemo(() => rows.filter((item) => item.status === USER_STATUS.ACTIVE).length, [rows]);
   const fullEditUser = useMemo(() => rows.find((item) => item.id === fullEditUserId) ?? null, [rows, fullEditUserId]);
@@ -338,6 +341,31 @@ export function AdminUserManagementTable({ entityKey, title, emptyText, users }:
     setIsFullSaving(false);
   };
 
+  const deleteUser = async (userId: string) => {
+    setError("");
+    setDeletingUserId(userId);
+
+    try {
+      const response = await fetch(`/api/admin/users/${userId}`, {
+        method: "DELETE",
+      });
+
+      const raw = await response.text();
+      const result = raw ? JSON.parse(raw) : {};
+
+      if (!response.ok) {
+        setError(result.error ?? t("error.deleteUser", undefined, "Failed to delete user"));
+        return;
+      }
+
+      setRows((prev) => prev.filter((item) => item.id !== userId));
+    } catch {
+      setError(t("error.deleteUser", undefined, "Failed to delete user"));
+    } finally {
+      setDeletingUserId(null);
+    }
+  };
+
   const isStudentFullEdit = fullEditUser?.role === "STUDENT";
   const isTeacherFullEdit = fullEditUser?.role === "TEACHER" || fullEditUser?.role === "DEPARTMENT_HEAD";
   const isStudentView = entityKey === "student";
@@ -499,6 +527,15 @@ export function AdminUserManagementTable({ entityKey, title, emptyText, users }:
                               onClick={() => onFullEdit(user)}
                             >
                               {t("action.edit")}
+                            </button>
+                            <button
+                              className="rounded-md bg-red-600 px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-60"
+                              onClick={() => setDeleteDialogUser(user)}
+                              disabled={deletingUserId === user.id}
+                            >
+                              {deletingUserId === user.id
+                                ? t("status.deleting", undefined, "Deleting...")
+                                : t("action.delete", undefined, "Delete")}
                             </button>
                           </div>
                         )}
@@ -737,6 +774,43 @@ export function AdminUserManagementTable({ entityKey, title, emptyText, users }:
           </div>
         </section>
       ) : null}
+
+      <ConfirmModal
+        open={!!deleteDialogUser}
+        title={t("adminUsers.confirmDeleteTitle", undefined, "Delete User")}
+        message={
+          deleteDialogUser
+            ? t(
+              "adminUsers.confirmDelete",
+              {
+                user: deleteDialogUser.name || deleteDialogUser.email,
+              },
+              `Are you sure you want to delete ${deleteDialogUser.name || deleteDialogUser.email
+              }?`
+            )
+            : ""
+        }
+        confirmLabel={
+          deletingUserId
+            ? t("status.deleting", undefined, "Deleting...")
+            : t("action.delete", undefined, "Delete")
+        }
+        cancelLabel={t("action.cancel")}
+        destructive
+        onCancel={() => {
+          if (deletingUserId) return;
+          setDeleteDialogUser(null);
+        }}
+        onConfirm={async () => {
+          if (!deleteDialogUser) return;
+
+          const userId = deleteDialogUser.id;
+
+          await deleteUser(userId);
+
+          setDeleteDialogUser(null);
+        }}
+      />
     </section>
   );
 }
