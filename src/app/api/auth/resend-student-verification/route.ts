@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
   const token = crypto.randomBytes(32).toString("hex");
   const verifyExpires = new Date(Date.now() + 24 * 60 * 60 * 1000);
   const baseUrl = getBaseUrl(request);
-  const verifyUrl = `${baseUrl}/register/student/verify?email=${encodeURIComponent(email)}&token=${encodeURIComponent(token)}`;
+  const verifyUrl = `staustin.icu/register/student/verify?email=${encodeURIComponent(email)}&token=${encodeURIComponent(token)}`;
 
   await prisma.$transaction(async (tx) => {
     await tx.verificationToken.deleteMany({ where: { identifier: email } });
