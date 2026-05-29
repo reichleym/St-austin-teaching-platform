@@ -270,3 +270,73 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }
+
+export async function DELETE(
+  request: Request,
+  context: { params: Promise<{ userId: string }> }
+) {
+  try {
+    const superAdmin = await requireSuperAdminUser();
+    const { userId } = await context.params;
+
+    const target = await prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        id: true,
+        email: true,
+        role: true,
+      },
+    });
+
+    if (!target) {
+      return NextResponse.json(
+        { error: "User not found." },
+        { status: 404 }
+      );
+    }
+
+    if (target.role === Role.SUPER_ADMIN) {
+      return NextResponse.json(
+        { error: "Super Admin cannot be deleted." },
+        { status: 400 }
+      );
+    }
+
+    await prisma.$transaction(async (tx) => {
+      await tx.adminActionLog.create({
+        data: {
+          action: AdminActionType.DELETE_USER,
+          actorId: superAdmin.id,
+          targetUserId: target.id,
+          entityType: "User",
+          entityId: target.id,
+          metadata: {
+            email: target.email,
+            role: target.role,
+          },
+        },
+      });
+
+      await tx.user.delete({
+        where: {
+          id: userId,
+        },
+      });
+    });
+
+    return NextResponse.json({
+      success: true,
+    });
+  } catch (error) {
+   console.error("DELETE USER ERROR:", error);
+
+return NextResponse.json(
+  {
+    error: error instanceof Error ? error.message : "Failed to delete user",
+  },
+  {
+    status: 500,
+  }
+)
+  }
+}
