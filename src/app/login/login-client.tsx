@@ -75,7 +75,7 @@ export default function LoginClient({ callbackUrl }: Props) {
     });
 
     const precheckRaw = await precheck.text();
-    console.log("precheckRaw>>>>>>>", precheckRaw)
+    // console.log("precheckRaw>>>>>>>", precheckRaw)
     const precheckResult = precheckRaw
       ? (JSON.parse(precheckRaw) as { ok?: boolean; code?: LoginFailureCode; email?: string })
       : {};
