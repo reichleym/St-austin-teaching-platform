@@ -917,7 +917,7 @@ function LearningExpForm({ content, onUpdate }: { content: unknown; onUpdate: (c
 
       {cards.map((card, idx) => (
         <div key={idx} className="grid gap-3 rounded-md border border-slate-100 p-3">
-          <div className="grid md:grid-cols-2 gap-4">
+          <div className="grid md:grid-cols-3 gap-4">
             <div className="brand-panel p-3">
               <LanguageLegend language="en" isPrimary={true} />
               <div className="mt-3 grid gap-2">
@@ -931,6 +931,14 @@ function LearningExpForm({ content, onUpdate }: { content: unknown; onUpdate: (c
               <div className="mt-3 grid gap-2">
                 <input className="brand-input" placeholder="Title" value={localizedString(card.title, "fr")} onChange={(e) => updateCard(idx, setLocalized(card, "title", "fr", e.target.value))} />
                 <input className="brand-input" placeholder="Description" value={localizedString(card.desc, "fr")} onChange={(e) => updateCard(idx, setLocalized(card, "desc", "fr", e.target.value))} />
+              </div>
+            </div>
+
+            <div className="brand-panel p-3">
+              <LanguageLegend language="es" isPrimary={false} />
+              <div className="mt-3 grid gap-2">
+                <input className="brand-input" placeholder="Title" value={localizedString(card.title, "es")} onChange={(e) => updateCard(idx, setLocalized(card, "title", "es", e.target.value))} />
+                <input className="brand-input" placeholder="Description" value={localizedString(card.desc, "es")} onChange={(e) => updateCard(idx, setLocalized(card, "desc", "es", e.target.value))} />
               </div>
             </div>
           </div>
@@ -987,7 +995,7 @@ function NewsAnnouncementsForm({ content, onUpdate }: { content: unknown; onUpda
     <div className="space-y-3">
       {items.map((it, idx) => (
         <div key={idx} className="grid gap-3 rounded-md border border-slate-100 p-3">
-          <div className="grid md:grid-cols-2 gap-4">
+          <div className="grid md:grid-cols-3 gap-4">
             <div className="brand-panel p-3">
               <LanguageLegend language="en" isPrimary={true} />
               <div className="mt-3 grid gap-2">
@@ -1012,6 +1020,20 @@ function NewsAnnouncementsForm({ content, onUpdate }: { content: unknown; onUpda
                 <label className="grid gap-1.5">
                   <span className="brand-label">Excerpt</span>
                   <textarea className="brand-input" rows={2} value={localizedString(it.excerpt, "fr")} onChange={(e) => updateItem(idx, setLocalized(it, "excerpt", "fr", e.target.value))} />
+                </label>
+              </div>
+            </div>
+
+            <div className="brand-panel p-3">
+              <LanguageLegend language="es" isPrimary={false} />
+              <div className="mt-3 grid gap-2">
+                <label className="grid gap-1.5">
+                  <span className="brand-label">Title</span>
+                  <input className="brand-input" value={localizedString(it.title, "es")} onChange={(e) => updateItem(idx, setLocalized(it, "title", "es", e.target.value))} />
+                </label>
+                <label className="grid gap-1.5">
+                  <span className="brand-label">Excerpt</span>
+                  <textarea className="brand-input" rows={2} value={localizedString(it.excerpt, "es")} onChange={(e) => updateItem(idx, setLocalized(it, "excerpt", "es", e.target.value))} />
                 </label>
               </div>
             </div>
@@ -1052,9 +1074,11 @@ function FooterForm({ content, onUpdate }: { content: unknown; onUpdate: (conten
 
   const descEn = localizedString(c.description, "en");
   const descFr = localizedString(c.description, "fr");
+  const descEs = localizedString(c.description, "es");
 
   const addrEn = localizedString(c.address, "en");
   const addrFr = localizedString(c.address, "fr");
+  const addrEs = localizedString(c.address, "es");
 
   const socials = Array.isArray(c.socials) ? (c.socials as Array<Record<string, unknown>>) : [];
 
@@ -1080,9 +1104,8 @@ function FooterForm({ content, onUpdate }: { content: unknown; onUpdate: (conten
 
   return (
     <div className="space-y-4">
-
       {/* Description & Address */}
-      <div className="grid md:grid-cols-2 gap-4">
+      <div className="grid md:grid-cols-3 gap-4">
         <div className="brand-panel p-4">
           <LanguageLegend language="en" isPrimary={true} />
           <div className="mt-3 grid gap-3">
@@ -1122,6 +1145,26 @@ function FooterForm({ content, onUpdate }: { content: unknown; onUpdate: (conten
             />
           </div>
         </div>
+
+        <div className="brand-panel p-4">
+          <LanguageLegend language="es" isPrimary={false} />
+          <div className="mt-3 grid gap-3">
+            <textarea
+              className="brand-input"
+              rows={3}
+              placeholder="Description"
+              value={descEs}
+              onChange={(e) => onUpdate(setLocalized(c, "description", "es", e.target.value))}
+            />
+            <textarea
+              className="brand-input"
+              rows={3}
+              placeholder="Address"
+              value={addrEs}
+              onChange={(e) => onUpdate(setLocalized(c, "address", "es", e.target.value))}
+            />
+          </div>
+        </div>
       </div>
 
       {/* Social Links */}
@@ -1130,49 +1173,27 @@ function FooterForm({ content, onUpdate }: { content: unknown; onUpdate: (conten
 
         {socials.map((item, idx) => (
           <div key={idx} className="grid md:grid-cols-3 gap-3 items-end border p-3 rounded-md">
-
             <input
               className="brand-input"
               placeholder="Platform (e.g. Facebook)"
               value={String(item.label ?? "")}
-              onChange={(e) =>
-                updateSocial(idx, { ...item, label: e.target.value })
-              }
+              onChange={(e) => updateSocial(idx, { ...item, label: e.target.value })}
             />
-
             <input
               className="brand-input"
               placeholder="URL"
               value={String(item.url ?? "")}
-              onChange={(e) =>
-                updateSocial(idx, { ...item, url: e.target.value })
-              }
+              onChange={(e) => updateSocial(idx, { ...item, url: e.target.value })}
             />
-
-            {/* <div className="flex items-center gap-2">
-              <AdminImagePicker
-                label="Icon"
-                value={String(item.icon ?? "")}
-                compact
-                onChange={(v) => updateSocial(idx, { ...item, icon: v })}
-              />
-
-              <button
-                type="button"
-                className="btn-outline"
-                onClick={() => removeSocial(idx)}
-              >
+            <div className="flex items-center justify-end gap-2">
+              <button type="button" className="btn-outline" onClick={() => removeSocial(idx)}>
                 Remove
               </button>
-            </div> */}
+            </div>
           </div>
         ))}
 
-        <button
-          type="button"
-          className="btn-brand-secondary px-4 py-2 text-sm font-semibold"
-          onClick={addSocial}
-        >
+        <button type="button" className="btn-brand-secondary px-4 py-2 text-sm font-semibold" onClick={addSocial}>
           Add Social Link
         </button>
       </div>
